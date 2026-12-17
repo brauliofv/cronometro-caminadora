@@ -11,10 +11,10 @@
     <meta name="description" content="Cronómetro médico personalizado para rutina de 30 minutos en caminadora con intervalos lentos y rápidos.">
     <meta property="og:title" content="Cronómetro Caminadora">
     <meta property="og:description" content="Cronómetro médico personalizado para rutina de 30 minutos en caminadora con intervalos lentos y rápidos.">
-    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
-    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
-    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+    <link rel="manifest" href="./manifest.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -159,8 +159,8 @@
 
         @media (min-height: 610px) and (max-width: 839px) {
             .app-shell {
-                height: 100dvh;
-                overflow: hidden;
+                min-height: 100dvh;
+                overflow-y: auto;
             }
         }
 
@@ -1800,7 +1800,7 @@
                ====================================================================== */
             function initServiceWorker() {
                 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-                    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+                    navigator.serviceWorker.register('./sw.js').catch(() => {});
                 }
 
                 window.addEventListener('offline', () => {
