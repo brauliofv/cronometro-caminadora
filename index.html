@@ -1,0 +1,1733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a" id="metaThemeColor">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Caminadora">
+    <meta name="description" content="Cronómetro médico personalizado para rutina de 30 minutos en caminadora con intervalos lentos y rápidos.">
+    <link rel="icon" id="dynamicFavicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230f172a'/%3E%3Ccircle cx='256' cy='272' r='160' fill='none' stroke='%2338bdf8' stroke-width='28'/%3E%3Cpath d='M256 176v96l64 40' fill='none' stroke='%2334d399' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='216' y='64' width='80' height='28' rx='14' fill='%2338bdf8'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" id="appleTouchIcon">
+    <link rel="manifest" id="pwaManifestLink">
+    <title>Cronómetro Caminadora • Rutina Médica</title>
+    <style>
+        /* ==========================================================================
+           SISTEMA DE DISEÑO Y PALETAS DE ALTA VISIBILIDAD
+           ========================================================================== */
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.92);
+            --bg-subcard: rgba(15, 23, 42, 0.55);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent: #38bdf8;
+            --accent-contrast: #082f49;
+            --border-subtle: rgba(255, 255, 255, 0.14);
+            --shadow-card: 0 14px 34px -6px rgba(0, 0, 0, 0.48);
+            --radius-xl: 22px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+        }
+
+        /* Fases visuales del entrenamiento */
+        body.theme-setup {
+            --bg-main: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.92);
+            --accent: #38bdf8;
+            --accent-contrast: #082f49;
+        }
+
+        body.theme-warmup {
+            --bg-main: #78350f;
+            --bg-card: rgba(69, 26, 3, 0.85);
+            --accent: #fbbf24;
+            --accent-contrast: #451a03;
+        }
+
+        body.theme-slow {
+            --bg-main: #1d4ed8;
+            --bg-card: rgba(23, 37, 84, 0.82);
+            --accent: #7dd3fc;
+            --accent-contrast: #082f49;
+        }
+
+        body.theme-fast {
+            --bg-main: #047857;
+            --bg-card: rgba(2, 44, 34, 0.82);
+            --accent: #6ee7b7;
+            --accent-contrast: #022c22;
+        }
+
+        body.theme-done {
+            --bg-main: #5b21b6;
+            --bg-card: rgba(46, 16, 101, 0.85);
+            --accent: #fde047;
+            --accent-contrast: #422006;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.4s ease;
+            overflow-x: hidden;
+            line-height: 1.45;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* ==========================================================================
+           BARRA SUPERIOR
+           ========================================================================== */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 999px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            min-height: 44px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #64748b;
+            flex-shrink: 0;
+        }
+
+        .dot.on {
+            background: #4ade80;
+            box-shadow: 0 0 8px #4ade80;
+        }
+
+        .top-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pill-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            border-radius: 999px;
+            padding: 10px 16px;
+            min-height: 48px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.1s ease, background-color 0.2s ease;
+        }
+
+        .pill-btn:active {
+            transform: scale(0.96);
+        }
+
+        .pill-btn.highlight {
+            background: var(--accent);
+            color: var(--accent-contrast);
+            border-color: transparent;
+        }
+
+        .pill-btn.muted {
+            background: rgba(153, 27, 27, 0.65);
+            border-color: #f87171;
+            color: #fee2e2;
+        }
+
+        /* ==========================================================================
+           VISTA 1: CONFIGURACIÓN DE RUTINA MÉDICA
+           ========================================================================== */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .header-block h1 {
+            font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .header-block p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        @media (max-width: 560px) {
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .setting-box {
+            background: var(--bg-subcard);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .setting-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .stepper-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .stepper-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stepper-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .stepper-controls {
+            display: flex;
+            align-items: center;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            min-height: 48px;
+        }
+
+        .step-btn {
+            width: 44px;
+            min-height: 48px;
+            background: rgba(255, 255, 255, 0.06);
+            border: none;
+            color: #ffffff;
+            font-size: 1.3rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-btn:active {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .stepper-controls input {
+            width: 100%;
+            min-width: 0;
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            font-size: 1.15rem;
+            font-weight: 800;
+            text-align: center;
+            -moz-appearance: textfield;
+        }
+
+        .stepper-controls input::-webkit-outer-spin-button,
+        .stepper-controls input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .stepper-controls input:focus {
+            outline: none;
+            background: rgba(56, 189, 248, 0.12);
+        }
+
+        /* Resumen total destacado */
+        .total-banner {
+            background: rgba(56, 189, 248, 0.15);
+            border: 2px solid rgba(56, 189, 248, 0.45);
+            border-radius: var(--radius-lg);
+            padding: 16px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .total-banner-label {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .total-banner-value {
+            font-size: clamp(1.3rem, 4.5vw, 1.65rem);
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .primary-cta {
+            width: 100%;
+            min-height: 60px;
+            background: var(--accent);
+            color: var(--accent-contrast);
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 1.25rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            transition: transform 0.1s ease;
+        }
+
+        .primary-cta:active {
+            transform: scale(0.98);
+        }
+
+        .secondary-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 460px) {
+            .secondary-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .secondary-btn {
+            min-height: 50px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .secondary-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ==========================================================================
+           VISTA 2: ENTRENAMIENTO ACTIVO DE ALTA VISIBILIDAD
+           ========================================================================== */
+        .workout-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 24px 18px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 14px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .phase-pill {
+            background: var(--accent);
+            color: var(--accent-contrast);
+            padding: 10px 26px;
+            border-radius: 999px;
+            font-size: clamp(1.15rem, 4vw, 1.55rem);
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .phase-desc {
+            font-size: clamp(1rem, 3.2vw, 1.25rem);
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .giant-clock {
+            font-variant-numeric: tabular-nums;
+            font-size: clamp(5.2rem, 23vw, 9.8rem);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            color: #ffffff;
+            text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+            margin: 8px 0;
+            user-select: none;
+        }
+
+        .giant-clock.countdown-pulse {
+            color: #fde047;
+            animation: pulseZoom 0.85s infinite ease-in-out;
+        }
+
+        @keyframes pulseZoom {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .info-grid {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .info-tile {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .info-tile-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .info-tile-value {
+            font-size: clamp(1.05rem, 3.2vw, 1.3rem);
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .progress-area {
+            width: 100%;
+            margin-top: 4px;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 14px;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            border-radius: 999px;
+            transition: width 0.25s linear;
+        }
+
+        /* Controles táctiles del entrenamiento */
+        .workout-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .workout-controls .btn-main-toggle {
+            grid-column: span 3;
+            min-height: 64px;
+            font-size: 1.3rem;
+        }
+
+        .ctrl-action {
+            min-height: 54px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: #ffffff;
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px;
+        }
+
+        .ctrl-action:active {
+            transform: scale(0.97);
+        }
+
+        .ctrl-action:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .ctrl-action.accent-fill {
+            background: var(--accent);
+            color: var(--accent-contrast);
+            border-color: transparent;
+        }
+
+        /* ==========================================================================
+           NOTIFICACIÓN TOAST Y MODAL DE INSTALACIÓN / CONFIRMACIÓN
+           ========================================================================== */
+        .toast {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #0f172a;
+            color: #ffffff;
+            border: 2px solid var(--accent);
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-size: 0.94rem;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+            opacity: 0;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+            z-index: 300;
+            pointer-events: none;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .toast.visible {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.82);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            z-index: 400;
+        }
+
+        .modal-box {
+            background: #1e293b;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            max-width: 460px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-box h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .modal-box p, .modal-box li {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .modal-box ul {
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 6px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            min-height: 48px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .modal-btn.confirm {
+            background: var(--accent);
+            color: var(--accent-contrast);
+            border-color: transparent;
+        }
+    </style>
+</head>
+<body class="theme-setup">
+
+    <div class="container">
+        <!-- Barra superior persistente -->
+        <header class="top-bar">
+            <div class="status-pill" id="wakeLockBadge" title="Mantiene la pantalla encendida durante el entrenamiento">
+                <span class="dot" id="wakeLockDot"></span>
+                <span id="wakeLockStatus">Pantalla: Normal</span>
+            </div>
+
+            <div class="top-buttons">
+                <button type="button" class="pill-btn" id="btnInstallApp">
+                    <span>📲</span>
+                    <span id="installBtnText">Instalar App</span>
+                </button>
+
+                <button type="button" class="pill-btn" id="btnToggleAudio">
+                    <span id="audioIcon">🔊</span>
+                    <span id="audioLabel">Sonido Activo</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ======================================================================
+             VISTA 1: CONFIGURACIÓN DE LA RUTINA
+             ====================================================================== -->
+        <section class="card" id="setupView">
+            <div class="header-block">
+                <h1>🚶‍♂️ Cronómetro de Caminadora</h1>
+                <p>Configura tu rutina médica de intervalos lentos y rápidos.</p>
+            </div>
+
+            <div class="settings-grid">
+                <!-- Calentamiento -->
+                <div class="setting-box">
+                    <div class="setting-title">
+                        <span class="swatch" style="background: #fbbf24;"></span>
+                        <span>Calentamiento / Preparación</span>
+                    </div>
+                    <div class="stepper-row">
+                        <div class="stepper-group">
+                            <label for="inputWarmupMin">Minutos</label>
+                            <div class="stepper-controls">
+                                <button type="button" class="step-btn" data-target="inputWarmupMin" data-delta="-1" aria-label="Restar minuto de calentamiento">−</button>
+                                <input type="number" id="inputWarmupMin" min="0" max="15" value="0">
+                                <button type="button" class="step-btn" data-target="inputWarmupMin" data-delta="1" aria-label="Sumar minuto de calentamiento">+</button>
+                            </div>
+                        </div>
+                        <div class="stepper-group">
+                            <label for="inputWarmupSec">Segundos</label>
+                            <div class="stepper-controls">
+                                <button type="button" class="step-btn" data-target="inputWarmupSec" data-delta="-15" aria-label="Restar 15 segundos de calentamiento">−</button>
+                                <input type="number" id="inputWarmupSec" min="0" max="59" value="0">
+                                <button type="button" class="step-btn" data-target="inputWarmupSec" data-delta="15" aria-label="Sumar 15 segundos de calentamiento">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rondas -->
+                <div class="setting-box">
+                    <div class="setting-title">
+                        <span class="swatch" style="background: #c084fc;"></span>
+                        <span>Rondas (Lento + Rápido)</span>
+                    </div>
+                    <div class="stepper-row">
+                        <div class="stepper-group">
+                            <label for="inputRounds">Cantidad de ciclos (5 = 30 min)</label>
+                            <div class="stepper-controls">
+                                <button type="button" class="step-btn" data-target="inputRounds" data-delta="-1" aria-label="Restar ronda">−</button>
+                                <input type="number" id="inputRounds" min="1" max="30" value="5">
+                                <button type="button" class="step-btn" data-target="inputRounds" data-delta="1" aria-label="Sumar ronda">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paso Lento -->
+                <div class="setting-box">
+                    <div class="setting-title">
+                        <span class="swatch" style="background: #38bdf8;"></span>
+                        <span>Paso Lento</span>
+                    </div>
+                    <div class="stepper-row">
+                        <div class="stepper-group">
+                            <label for="inputSlowMin">Minutos</label>
+                            <div class="stepper-controls">
+                                <button type="button" class="step-btn" data-target="inputSlowMin" data-delta="-1" aria-label="Restar minuto paso lento">−</button>
+                                <input type="number" id="inputSlowMin" min="0" max="60" value="3">
+                                <button type="button" class="step-btn" data-target="inputSlowMin" data-delta="1" aria-label="Sumar minuto paso lento">+</button>
+                            </div>
+                        </div>
+                        <div class="stepper-group">
+                            <label for="inputSlowSec">Segundos</label>
+                            <div class="stepper-controls">
+                                <button type="button" class="step-btn" data-target="inputSlowSec" data-delta="-15" aria-label="Restar 15 segundos paso lento">−</button>
+                                <input type="number" id="inputSlowSec" min="0" max="59" value="0">
+                                <button type="button" class="step-btn" data-target="inputSlowSec" data-delta="15" aria-label="Sumar 15 segundos paso lento">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paso Rápido -->
+                <div class="setting-box">
+                    <div class="setting-title">
+                        <span class="swatch" style="background: #34d399;"></span>
+                        <span>Paso Rápido</span>
+                    </div>
+                    <div class="stepper-row">
+                        <div class="stepper-group">
+                            <label for="inputFastMin">Minutos</label>
+                            <div class="stepper-controls">
+                                <button type="button" class="step-btn" data-target="inputFastMin" data-delta="-1" aria-label="Restar minuto paso rápido">−</button>
+                                <input type="number" id="inputFastMin" min="0" max="60" value="3">
+                                <button type="button" class="step-btn" data-target="inputFastMin" data-delta="1" aria-label="Sumar minuto paso rápido">+</button>
+                            </div>
+                        </div>
+                        <div class="stepper-group">
+                            <label for="inputFastSec">Segundos</label>
+                            <div class="stepper-controls">
+                                <button type="button" class="step-btn" data-target="inputFastSec" data-delta="-15" aria-label="Restar 15 segundos paso rápido">−</button>
+                                <input type="number" id="inputFastSec" min="0" max="59" value="0">
+                                <button type="button" class="step-btn" data-target="inputFastSec" data-delta="15" aria-label="Sumar 15 segundos paso rápido">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cálculo automático de duración total -->
+            <div class="total-banner">
+                <span class="total-banner-label">Duración total de la sesión:</span>
+                <span class="total-banner-value" id="setupTotalDisplay">30 min 00 seg</span>
+            </div>
+
+            <!-- Botón principal de inicio -->
+            <button type="button" class="primary-cta" id="btnStartWorkout">
+                <span>▶</span>
+                <span>Comenzar Caminata</span>
+            </button>
+
+            <!-- Acciones auxiliares -->
+            <div class="secondary-row">
+                <button type="button" class="secondary-btn" id="btnTestSounds">
+                    <span>🔔</span>
+                    <span>Probar sonidos</span>
+                </button>
+                <button type="button" class="secondary-btn" id="btnRestoreDefault">
+                    <span>🩺</span>
+                    <span>Restaurar 30 min</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             VISTA 2: ENTRENAMIENTO ACTIVO DE ALTA VISIBILIDAD
+             ====================================================================== -->
+        <section class="workout-card hidden" id="workoutView" aria-live="polite">
+            <div class="phase-pill" id="activePhaseBadge">PASO LENTO</div>
+            <div class="phase-desc" id="activePhaseDesc">Mantén un ritmo cómodo y constante</div>
+
+            <div class="giant-clock" id="activeTimerDisplay">03:00</div>
+
+            <div class="info-grid">
+                <div class="info-tile">
+                    <span class="info-tile-label">Ronda Actual</span>
+                    <span class="info-tile-value" id="activeRoundText">Ronda 1 de 5</span>
+                </div>
+                <div class="info-tile">
+                    <span class="info-tile-label">Siguiente</span>
+                    <span class="info-tile-value" id="activeNextText">Paso Rápido (03:00)</span>
+                </div>
+            </div>
+
+            <div class="progress-area">
+                <div class="progress-labels">
+                    <span id="activeElapsedText">Transcurrido: 00:00</span>
+                    <span id="activeRemainingTotalText">Restante total: 30:00</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="activeProgressFill"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="workout-controls hidden" id="workoutControls">
+            <button type="button" class="ctrl-action accent-fill btn-main-toggle" id="btnPauseResume">
+                <span id="pauseResumeIcon">⏸</span>
+                <span id="pauseResumeText">Pausar</span>
+            </button>
+
+            <button type="button" class="ctrl-action" id="btnPrevBlock">
+                <span>⏮</span>
+                <span>Anterior</span>
+            </button>
+
+            <button type="button" class="ctrl-action" id="btnNextBlock">
+                <span>⏭</span>
+                <span>Siguiente</span>
+            </button>
+
+            <button type="button" class="ctrl-action" id="btnExitWorkout">
+                <span>✕</span>
+                <span>Salir</span>
+            </button>
+        </section>
+    </div>
+
+    <!-- Notificación flotante -->
+    <div class="toast" id="toastBox" role="status"></div>
+
+    <!-- Modal de guía de instalación PWA -->
+    <div class="modal-overlay hidden" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalHeading">
+        <div class="modal-box">
+            <h2 id="installModalHeading">📲 Instalar como Aplicación</h2>
+            <p id="installModalIntro">Para fijar este cronómetro como app en tu teléfono o computadora:</p>
+            <ul id="installModalList"></ul>
+            <div class="modal-actions">
+                <button type="button" class="modal-btn confirm" id="btnCloseInstallModal">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación para salir / reiniciar -->
+    <div class="modal-overlay hidden" id="exitModal" role="dialog" aria-modal="true" aria-labelledby="exitModalHeading">
+        <div class="modal-box">
+            <h2 id="exitModalHeading">¿Terminar sesión actual?</h2>
+            <p>El cronómetro se detendrá y volverás a la pantalla de configuración.</p>
+            <div class="modal-actions">
+                <button type="button" class="modal-btn" id="btnCancelExit">Continuar caminando</button>
+                <button type="button" class="modal-btn confirm" id="btnConfirmExit">Sí, salir</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* ======================================================================
+               1. UTILIDADES GENERALES Y REFERENCIAS AL DOM
+               ====================================================================== */
+            const STORAGE_KEY = 'cronometro_caminadora_v2';
+
+            const DEFAULT_SETTINGS = {
+                warmupMin: 0,
+                warmupSec: 0,
+                slowMin: 3,
+                slowSec: 0,
+                fastMin: 3,
+                fastSec: 0,
+                rounds: 5,
+                muted: false
+            };
+
+            let settings = { ...DEFAULT_SETTINGS };
+
+            // Estado de ejecución del entrenamiento
+            let blocks = [];
+            let currentBlockIndex = 0;
+            let blockRemainingSec = 0;
+            let elapsedBeforeCurrentBlock = 0;
+            let totalDurationSec = 1800;
+            let isRunning = false;
+            let isFinished = false;
+            let endTimestamp = 0;
+            let intervalId = null;
+            let lastCountdownSpoken = null;
+
+            // APIs opcionales
+            let audioContext = null;
+            let wakeLock = null;
+            let deferredPrompt = null;
+            let toastTimeout = null;
+            let previewSoundTimeout = null;
+
+            const el = {
+                body: document.body,
+                metaThemeColor: document.getElementById('metaThemeColor'),
+                wakeLockDot: document.getElementById('wakeLockDot'),
+                wakeLockStatus: document.getElementById('wakeLockStatus'),
+                btnInstallApp: document.getElementById('btnInstallApp'),
+                installBtnText: document.getElementById('installBtnText'),
+                btnToggleAudio: document.getElementById('btnToggleAudio'),
+                audioIcon: document.getElementById('audioIcon'),
+                audioLabel: document.getElementById('audioLabel'),
+
+                // Vista configuración
+                setupView: document.getElementById('setupView'),
+                inputWarmupMin: document.getElementById('inputWarmupMin'),
+                inputWarmupSec: document.getElementById('inputWarmupSec'),
+                inputSlowMin: document.getElementById('inputSlowMin'),
+                inputSlowSec: document.getElementById('inputSlowSec'),
+                inputFastMin: document.getElementById('inputFastMin'),
+                inputFastSec: document.getElementById('inputFastSec'),
+                inputRounds: document.getElementById('inputRounds'),
+                setupTotalDisplay: document.getElementById('setupTotalDisplay'),
+                btnStartWorkout: document.getElementById('btnStartWorkout'),
+                btnTestSounds: document.getElementById('btnTestSounds'),
+                btnRestoreDefault: document.getElementById('btnRestoreDefault'),
+
+                // Vista entrenamiento
+                workoutView: document.getElementById('workoutView'),
+                workoutControls: document.getElementById('workoutControls'),
+                activePhaseBadge: document.getElementById('activePhaseBadge'),
+                activePhaseDesc: document.getElementById('activePhaseDesc'),
+                activeTimerDisplay: document.getElementById('activeTimerDisplay'),
+                activeRoundText: document.getElementById('activeRoundText'),
+                activeNextText: document.getElementById('activeNextText'),
+                activeElapsedText: document.getElementById('activeElapsedText'),
+                activeRemainingTotalText: document.getElementById('activeRemainingTotalText'),
+                activeProgressFill: document.getElementById('activeProgressFill'),
+                btnPauseResume: document.getElementById('btnPauseResume'),
+                pauseResumeIcon: document.getElementById('pauseResumeIcon'),
+                pauseResumeText: document.getElementById('pauseResumeText'),
+                btnPrevBlock: document.getElementById('btnPrevBlock'),
+                btnNextBlock: document.getElementById('btnNextBlock'),
+                btnExitWorkout: document.getElementById('btnExitWorkout'),
+
+                // Modales y Toast
+                toastBox: document.getElementById('toastBox'),
+                installModal: document.getElementById('installModal'),
+                installModalIntro: document.getElementById('installModalIntro'),
+                installModalList: document.getElementById('installModalList'),
+                btnCloseInstallModal: document.getElementById('btnCloseInstallModal'),
+                exitModal: document.getElementById('exitModal'),
+                btnCancelExit: document.getElementById('btnCancelExit'),
+                btnConfirmExit: document.getElementById('btnConfirmExit')
+            };
+
+            function showToast(message) {
+                el.toastBox.textContent = message;
+                el.toastBox.classList.add('visible');
+                if (toastTimeout) clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    el.toastBox.classList.remove('visible');
+                }, 2600);
+            }
+
+            function formatMMSS(totalSeconds) {
+                const safeSec = Math.max(0, Math.ceil(totalSeconds));
+                const mins = Math.floor(safeSec / 60);
+                const secs = safeSec % 60;
+                return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            function formatLongDuration(totalSeconds) {
+                const mins = Math.floor(totalSeconds / 60);
+                const secs = totalSeconds % 60;
+                return `${mins} min ${String(secs).padStart(2, '0')} seg`;
+            }
+
+            function clampInt(val, min, max, fallback) {
+                const num = parseInt(val, 10);
+                if (isNaN(num)) return fallback;
+                return Math.min(max, Math.max(min, num));
+            }
+
+            /* ======================================================================
+               2. PWA MANIFEST DINÁMICO SEGURO (SIN SERVICE WORKER BLOB)
+               ====================================================================== */
+            function initPWAManifest() {
+                try {
+                    const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                        <rect width="512" height="512" rx="112" fill="#0f172a"/>
+                        <circle cx="256" cy="272" r="160" fill="none" stroke="#38bdf8" stroke-width="28"/>
+                        <path d="M256 176v96l64 40" fill="none" stroke="#34d399" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="216" y="64" width="80" height="28" rx="14" fill="#38bdf8"/>
+                    </svg>`;
+
+                    const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgMarkup);
+
+                    const makePng = (size) => new Promise((resolve) => {
+                        try {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = size;
+                            canvas.height = size;
+                            const ctx = canvas.getContext('2d');
+                            const img = new Image();
+                            img.onload = () => {
+                                ctx.drawImage(img, 0, 0, size, size);
+                                resolve(canvas.toDataURL('image/png'));
+                            };
+                            img.onerror = () => resolve(svgDataUrl);
+                            img.src = svgDataUrl;
+                        } catch (e) {
+                            resolve(svgDataUrl);
+                        }
+                    });
+
+                    Promise.all([makePng(192), makePng(512)]).then(([icon192, icon512]) => {
+                        const appleIcon = document.getElementById('appleTouchIcon');
+                        if (appleIcon) appleIcon.href = icon192;
+
+                        const manifestData = {
+                            name: 'Cronómetro Caminadora',
+                            short_name: 'Caminadora',
+                            description: 'Cronómetro médico de intervalos lentos y rápidos para caminadora.',
+                            start_url: window.location.protocol.startsWith('http') ? window.location.href : './',
+                            display: 'standalone',
+                            orientation: 'portrait',
+                            theme_color: '#0f172a',
+                            background_color: '#0f172a',
+                            icons: [
+                                { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                                { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                            ]
+                        };
+
+                        const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestData));
+                        const manifestLink = document.getElementById('pwaManifestLink');
+                        if (manifestLink) manifestLink.href = manifestDataUrl;
+                    }).catch(() => {});
+                } catch (err) {
+                    // Ignorar de forma segura si el navegador restringe canvas/data URL
+                }
+            }
+
+            /* ======================================================================
+               3. AUDIO SINTETIZADO (WEB AUDIO API) Y VIBRACIÓN
+               ====================================================================== */
+            function unlockAudio() {
+                try {
+                    if (!audioContext) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) {
+                            audioContext = new AudioCtx();
+                        }
+                    }
+                    if (audioContext && audioContext.state === 'suspended') {
+                        audioContext.resume().catch(() => {});
+                    }
+                } catch (e) {}
+            }
+
+            function playTone(freq, durationSec, delaySec = 0, waveType = 'sine', volume = 0.35) {
+                if (settings.muted) return;
+                try {
+                    unlockAudio();
+                    if (!audioContext) return;
+
+                    const startTime = audioContext.currentTime + delaySec;
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+
+                    osc.type = waveType;
+                    osc.frequency.setValueAtTime(freq, startTime);
+
+                    gain.gain.setValueAtTime(0.0001, startTime);
+                    gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec);
+
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+
+                    osc.start(startTime);
+                    osc.stop(startTime + durationSec + 0.03);
+                } catch (e) {}
+            }
+
+            function triggerVibration(pattern) {
+                try {
+                    if (navigator && typeof navigator.vibrate === 'function') {
+                        navigator.vibrate(pattern);
+                    }
+                } catch (e) {}
+            }
+
+            function playPhaseCue(type) {
+                if (type === 'warmup') {
+                    // Dos tonos cálidos de preparación
+                    playTone(440, 0.22, 0, 'sine', 0.32);
+                    playTone(523.25, 0.28, 0.25, 'sine', 0.32);
+                    triggerVibration([200, 100, 200]);
+                } else if (type === 'slow') {
+                    // Doble timbre suave medio-grave para Paso Lento
+                    playTone(493.88, 0.26, 0, 'sine', 0.36);
+                    playTone(392.00, 0.36, 0.28, 'sine', 0.36);
+                    triggerVibration([350, 150, 350]);
+                } else if (type === 'fast') {
+                    // Triple timbre ascendente enérgico para Paso Rápido
+                    playTone(523.25, 0.18, 0, 'triangle', 0.4);
+                    playTone(659.25, 0.18, 0.20, 'triangle', 0.4);
+                    playTone(783.99, 0.32, 0.40, 'triangle', 0.42);
+                    triggerVibration([160, 80, 160, 80, 320]);
+                } else if (type === 'done') {
+                    // Melodía de victoria al completar los 30 minutos
+                    playTone(523.25, 0.20, 0, 'triangle', 0.4);
+                    playTone(659.25, 0.20, 0.22, 'triangle', 0.4);
+                    playTone(783.99, 0.20, 0.44, 'triangle', 0.4);
+                    playTone(1046.50, 0.55, 0.66, 'triangle', 0.45);
+                    triggerVibration([250, 100, 250, 100, 500]);
+                }
+            }
+
+            function playCountdownTick(secLeft) {
+                const freq = secLeft === 1 ? 880 : 620;
+                playTone(freq, 0.11, 0, 'sine', 0.24);
+                triggerVibration(55);
+            }
+
+            /* ======================================================================
+               4. SCREEN WAKE LOCK API (PANTALLA SIEMPRE ENCENDIDA)
+               ====================================================================== */
+            function updateWakeLockUI(active) {
+                if (active) {
+                    el.wakeLockDot.classList.add('on');
+                    el.wakeLockStatus.textContent = 'Pantalla: Activa';
+                } else {
+                    el.wakeLockDot.classList.remove('on');
+                    el.wakeLockStatus.textContent = 'Pantalla: Normal';
+                }
+            }
+
+            async function requestScreenWakeLock() {
+                try {
+                    if ('wakeLock' in navigator && navigator.wakeLock) {
+                        wakeLock = await navigator.wakeLock.request('screen');
+                        updateWakeLockUI(true);
+                        wakeLock.addEventListener('release', () => {
+                            updateWakeLockUI(false);
+                        });
+                    }
+                } catch (e) {
+                    updateWakeLockUI(false);
+                }
+            }
+
+            function releaseScreenWakeLock() {
+                try {
+                    if (wakeLock) {
+                        wakeLock.release().catch(() => {});
+                        wakeLock = null;
+                    }
+                } catch (e) {}
+                updateWakeLockUI(false);
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && isRunning) {
+                    requestScreenWakeLock();
+                }
+            });
+
+            /* ======================================================================
+               5. GESTIÓN DE CONFIGURACIÓN Y ALMACENAMIENTO LOCAL
+               ====================================================================== */
+            function loadSettings() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        settings = { ...DEFAULT_SETTINGS, ...parsed };
+                    }
+                } catch (e) {
+                    settings = { ...DEFAULT_SETTINGS };
+                }
+            }
+
+            function saveSettings() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+                } catch (e) {}
+            }
+
+            function renderSettingsUI() {
+                el.inputWarmupMin.value = settings.warmupMin;
+                el.inputWarmupSec.value = settings.warmupSec;
+                el.inputSlowMin.value = settings.slowMin;
+                el.inputSlowSec.value = settings.slowSec;
+                el.inputFastMin.value = settings.fastMin;
+                el.inputFastSec.value = settings.fastSec;
+                el.inputRounds.value = settings.rounds;
+
+                const warmupTotal = settings.warmupMin * 60 + settings.warmupSec;
+                const slowTotal = settings.slowMin * 60 + settings.slowSec;
+                const fastTotal = settings.fastMin * 60 + settings.fastSec;
+                const sessionSec = warmupTotal + (slowTotal + fastTotal) * settings.rounds;
+
+                el.setupTotalDisplay.textContent = formatLongDuration(sessionSec);
+            }
+
+            function syncSettingsFromInputs() {
+                settings.warmupMin = clampInt(el.inputWarmupMin.value, 0, 15, 0);
+                settings.warmupSec = clampInt(el.inputWarmupSec.value, 0, 59, 0);
+                settings.slowMin = clampInt(el.inputSlowMin.value, 0, 60, 3);
+                settings.slowSec = clampInt(el.inputSlowSec.value, 0, 59, 0);
+                settings.fastMin = clampInt(el.inputFastMin.value, 0, 60, 3);
+                settings.fastSec = clampInt(el.inputFastSec.value, 0, 59, 0);
+                settings.rounds = clampInt(el.inputRounds.value, 1, 30, 5);
+
+                // Evitar bloques de 0 segundos en lento y rápido simultáneamente
+                if (settings.slowMin === 0 && settings.slowSec === 0) {
+                    settings.slowSec = 10;
+                }
+                if (settings.fastMin === 0 && settings.fastSec === 0) {
+                    settings.fastSec = 10;
+                }
+
+                saveSettings();
+                renderSettingsUI();
+            }
+
+            function updateAudioToggleUI() {
+                if (settings.muted) {
+                    el.btnToggleAudio.classList.add('muted');
+                    el.audioIcon.textContent = '🔇';
+                    el.audioLabel.textContent = 'Silenciado';
+                } else {
+                    el.btnToggleAudio.classList.remove('muted');
+                    el.audioIcon.textContent = '🔊';
+                    el.audioLabel.textContent = 'Sonido Activo';
+                }
+            }
+
+            /* ======================================================================
+               6. MOTOR DEL CRONÓMETRO POR BLOQUES
+               ====================================================================== */
+            function buildWorkoutBlocks() {
+                blocks = [];
+                const warmupTotal = settings.warmupMin * 60 + settings.warmupSec;
+                const slowTotal = settings.slowMin * 60 + settings.slowSec;
+                const fastTotal = settings.fastMin * 60 + settings.fastSec;
+
+                if (warmupTotal > 0) {
+                    blocks.push({
+                        type: 'warmup',
+                        badge: 'CALENTAMIENTO',
+                        desc: 'Prepara tu postura y comienza a caminar suave',
+                        duration: warmupTotal,
+                        round: 0,
+                        totalRounds: settings.rounds
+                    });
+                }
+
+                for (let r = 1; r <= settings.rounds; r++) {
+                    if (slowTotal > 0) {
+                        blocks.push({
+                            type: 'slow',
+                            badge: 'PASO LENTO',
+                            desc: 'Camina a ritmo tranquilo y recupera el aliento',
+                            duration: slowTotal,
+                            round: r,
+                            totalRounds: settings.rounds
+                        });
+                    }
+                    if (fastTotal > 0) {
+                        blocks.push({
+                            type: 'fast',
+                            badge: 'PASO RÁPIDO',
+                            desc: 'Aumenta el paso con braceo firme y constante',
+                            duration: fastTotal,
+                            round: r,
+                            totalRounds: settings.rounds
+                        });
+                    }
+                }
+
+                totalDurationSec = blocks.reduce((acc, b) => acc + b.duration, 0);
+            }
+
+            function applyBodyTheme(themeName) {
+                el.body.className = `theme-${themeName}`;
+                const metaColors = {
+                    setup: '#0f172a',
+                    warmup: '#78350f',
+                    slow: '#1d4ed8',
+                    fast: '#047857',
+                    done: '#5b21b6'
+                };
+                if (el.metaThemeColor && metaColors[themeName]) {
+                    el.metaThemeColor.setAttribute('content', metaColors[themeName]);
+                }
+            }
+
+            function switchView(mode) {
+                if (mode === 'workout') {
+                    el.setupView.classList.add('hidden');
+                    el.workoutView.classList.remove('hidden');
+                    el.workoutControls.classList.remove('hidden');
+                } else {
+                    el.workoutView.classList.add('hidden');
+                    el.workoutControls.classList.add('hidden');
+                    el.setupView.classList.remove('hidden');
+                    applyBodyTheme('setup');
+                }
+            }
+
+            function renderWorkoutScreen() {
+                if (isFinished) {
+                    applyBodyTheme('done');
+                    el.activePhaseBadge.textContent = '¡SESIÓN COMPLETADA!';
+                    el.activePhaseDesc.textContent = '¡Felicidades! Has completado tu rutina recomendada.';
+                    el.activeTimerDisplay.textContent = '00:00';
+                    el.activeTimerDisplay.classList.remove('countdown-pulse');
+                    el.activeRoundText.textContent = `${settings.rounds} de ${settings.rounds} rondas`;
+                    el.activeNextText.textContent = 'Rutina finalizada';
+                    el.activeElapsedText.textContent = `Transcurrido: ${formatMMSS(totalDurationSec)}`;
+                    el.activeRemainingTotalText.textContent = 'Restante total: 00:00';
+                    el.activeProgressFill.style.width = '100%';
+
+                    el.pauseResumeIcon.textContent = '↺';
+                    el.pauseResumeText.textContent = 'Repetir Rutina';
+                    el.btnPrevBlock.disabled = true;
+                    el.btnNextBlock.disabled = true;
+                    return;
+                }
+
+                const block = blocks[currentBlockIndex];
+                const nextBlock = blocks[currentBlockIndex + 1];
+
+                applyBodyTheme(block.type);
+                el.activePhaseBadge.textContent = isRunning ? block.badge : `PAUSADO • ${block.badge}`;
+                el.activePhaseDesc.textContent = block.desc;
+                el.activeTimerDisplay.textContent = formatMMSS(blockRemainingSec);
+
+                const ceilSec = Math.ceil(blockRemainingSec);
+                if (isRunning && ceilSec <= 3 && ceilSec > 0) {
+                    el.activeTimerDisplay.classList.add('countdown-pulse');
+                } else {
+                    el.activeTimerDisplay.classList.remove('countdown-pulse');
+                }
+
+                if (block.type === 'warmup') {
+                    el.activeRoundText.textContent = `Calentamiento (0 de ${block.totalRounds})`;
+                } else {
+                    el.activeRoundText.textContent = `Ronda ${block.round} de ${block.totalRounds}`;
+                }
+
+                if (nextBlock) {
+                    el.activeNextText.textContent = `${nextBlock.badge} (${formatMMSS(nextBlock.duration)})`;
+                } else {
+                    el.activeNextText.textContent = 'Fin de la sesión';
+                }
+
+                const currentElapsed = block.duration - blockRemainingSec;
+                const totalElapsed = Math.min(totalDurationSec, Math.max(0, elapsedBeforeCurrentBlock + currentElapsed));
+                const totalLeft = Math.max(0, totalDurationSec - totalElapsed);
+                const progressPct = totalDurationSec > 0 ? (totalElapsed / totalDurationSec) * 100 : 0;
+
+                el.activeElapsedText.textContent = `Transcurrido: ${formatMMSS(totalElapsed)}`;
+                el.activeRemainingTotalText.textContent = `Restante total: ${formatMMSS(totalLeft)}`;
+                el.activeProgressFill.style.width = `${progressPct.toFixed(1)}%`;
+
+                if (isRunning) {
+                    el.pauseResumeIcon.textContent = '⏸';
+                    el.pauseResumeText.textContent = 'Pausar';
+                } else {
+                    el.pauseResumeIcon.textContent = '▶';
+                    el.pauseResumeText.textContent = 'Reanudar';
+                }
+
+                el.btnPrevBlock.disabled = currentBlockIndex === 0 && (block.duration - blockRemainingSec) < 2;
+                el.btnNextBlock.disabled = false;
+            }
+
+            function goToBlock(index, announce = true) {
+                if (index < 0) index = 0;
+
+                if (index >= blocks.length) {
+                    clearInterval(intervalId);
+                    intervalId = null;
+                    isRunning = false;
+                    isFinished = true;
+                    blockRemainingSec = 0;
+                    releaseScreenWakeLock();
+                    if (announce) playPhaseCue('done');
+                    renderWorkoutScreen();
+                    return;
+                }
+
+                currentBlockIndex = index;
+                elapsedBeforeCurrentBlock = blocks
+                    .slice(0, currentBlockIndex)
+                    .reduce((sum, b) => sum + b.duration, 0);
+
+                blockRemainingSec = blocks[currentBlockIndex].duration;
+                endTimestamp = Date.now() + blockRemainingSec * 1000;
+                lastCountdownSpoken = null;
+
+                if (announce) {
+                    playPhaseCue(blocks[currentBlockIndex].type);
+                }
+                renderWorkoutScreen();
+            }
+
+            function timerTick() {
+                if (!isRunning) return;
+
+                const msLeft = endTimestamp - Date.now();
+                blockRemainingSec = Math.max(0, msLeft / 1000);
+                const wholeSec = Math.ceil(blockRemainingSec);
+
+                if (wholeSec <= 3 && wholeSec >= 1 && wholeSec !== lastCountdownSpoken) {
+                    lastCountdownSpoken = wholeSec;
+                    playCountdownTick(wholeSec);
+                }
+
+                if (msLeft <= 0) {
+                    goToBlock(currentBlockIndex + 1, true);
+                } else {
+                    renderWorkoutScreen();
+                }
+            }
+
+            function startWorkoutSession() {
+                syncSettingsFromInputs();
+                buildWorkoutBlocks();
+
+                if (blocks.length === 0) {
+                    showToast('Configura al menos un intervalo válido');
+                    return;
+                }
+
+                unlockAudio();
+                isFinished = false;
+                isRunning = true;
+                switchView('workout');
+                requestScreenWakeLock();
+                goToBlock(0, true);
+
+                clearInterval(intervalId);
+                intervalId = setInterval(timerTick, 150);
+            }
+
+            function pauseWorkout() {
+                isRunning = false;
+                clearInterval(intervalId);
+                intervalId = null;
+                releaseScreenWakeLock();
+                renderWorkoutScreen();
+            }
+
+            function resumeWorkout() {
+                if (isFinished) {
+                    startWorkoutSession();
+                    return;
+                }
+                unlockAudio();
+                isRunning = true;
+                endTimestamp = Date.now() + blockRemainingSec * 1000;
+                requestScreenWakeLock();
+
+                clearInterval(intervalId);
+                intervalId = setInterval(timerTick, 150);
+                renderWorkoutScreen();
+            }
+
+            function stopAndExitToSetup() {
+                isRunning = false;
+                isFinished = false;
+                clearInterval(intervalId);
+                intervalId = null;
+                releaseScreenWakeLock();
+                switchView('setup');
+            }
+
+            /* ======================================================================
+               7. REGISTRO LIMPIO DE TODOS LOS EVENTOS DE BOTONES
+               ====================================================================== */
+            function bindAllEvents() {
+                // Botones +/- de la pantalla de configuración
+                document.querySelectorAll('.step-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const targetId = btn.getAttribute('data-target');
+                        const delta = parseInt(btn.getAttribute('data-delta'), 10);
+                        const input = document.getElementById(targetId);
+                        if (!input) return;
+
+                        const min = parseInt(input.min, 10) || 0;
+                        const max = parseInt(input.max, 10) || 60;
+                        const currentVal = parseInt(input.value, 10) || 0;
+                        let nextVal = currentVal + delta;
+
+                        if (nextVal < min) nextVal = min;
+                        if (nextVal > max) nextVal = max;
+
+                        input.value = nextVal;
+                        syncSettingsFromInputs();
+                    });
+                });
+
+                // Entradas numéricas directas
+                [
+                    el.inputWarmupMin, el.inputWarmupSec,
+                    el.inputSlowMin, el.inputSlowSec,
+                    el.inputFastMin, el.inputFastSec,
+                    el.inputRounds
+                ].forEach((input) => {
+                    input.addEventListener('change', syncSettingsFromInputs);
+                });
+
+                // Botón Comenzar Caminata
+                el.btnStartWorkout.addEventListener('click', () => {
+                    startWorkoutSession();
+                });
+
+                // Botón Probar Sonidos
+                el.btnTestSounds.addEventListener('click', () => {
+                    unlockAudio();
+                    if (settings.muted) {
+                        settings.muted = false;
+                        saveSettings();
+                        updateAudioToggleUI();
+                    }
+                    if (previewSoundTimeout) clearTimeout(previewSoundTimeout);
+                    showToast('1/2 Sonido Paso Lento...');
+                    playPhaseCue('slow');
+
+                    previewSoundTimeout = setTimeout(() => {
+                        showToast('2/2 Sonido Paso Rápido...');
+                        playPhaseCue('fast');
+                    }, 1100);
+                });
+
+                // Botón Restaurar 30 min
+                el.btnRestoreDefault.addEventListener('click', () => {
+                    const keepMuted = settings.muted;
+                    settings = { ...DEFAULT_SETTINGS, muted: keepMuted };
+                    saveSettings();
+                    renderSettingsUI();
+                    showToast('Rutina médica restaurada (30 min)');
+                });
+
+                // Botón Silenciar / Activar Audio
+                el.btnToggleAudio.addEventListener('click', () => {
+                    settings.muted = !settings.muted;
+                    saveSettings();
+                    updateAudioToggleUI();
+                    if (!settings.muted) {
+                        unlockAudio();
+                        playTone(587.33, 0.14, 0, 'sine', 0.3);
+                    }
+                    showToast(settings.muted ? 'Alertas sonoras silenciadas' : 'Alertas sonoras activadas');
+                });
+
+                // Controles durante el entrenamiento
+                el.btnPauseResume.addEventListener('click', () => {
+                    if (isRunning) {
+                        pauseWorkout();
+                    } else {
+                        resumeWorkout();
+                    }
+                });
+
+                el.btnPrevBlock.addEventListener('click', () => {
+                    if (isFinished) return;
+                    unlockAudio();
+                    const block = blocks[currentBlockIndex];
+                    const elapsedInBlock = block.duration - blockRemainingSec;
+                    // Si han pasado más de 3 segundos en el bloque actual, reinicia este bloque; si no, vuelve al anterior
+                    if (elapsedInBlock > 3 || currentBlockIndex === 0) {
+                        goToBlock(currentBlockIndex, true);
+                        showToast('Intervalo actual reiniciado');
+                    } else {
+                        goToBlock(currentBlockIndex - 1, true);
+                        showToast('Intervalo anterior');
+                    }
+                });
+
+                el.btnNextBlock.addEventListener('click', () => {
+                    if (isFinished) return;
+                    unlockAudio();
+                    goToBlock(currentBlockIndex + 1, true);
+                    showToast('Siguiente intervalo');
+                });
+
+                el.btnExitWorkout.addEventListener('click', () => {
+                    if (isFinished) {
+                        stopAndExitToSetup();
+                    } else {
+                        el.exitModal.classList.remove('hidden');
+                    }
+                });
+
+                el.btnCancelExit.addEventListener('click', () => {
+                    el.exitModal.classList.add('hidden');
+                });
+
+                el.btnConfirmExit.addEventListener('click', () => {
+                    el.exitModal.classList.add('hidden');
+                    stopAndExitToSetup();
+                });
+
+                el.exitModal.addEventListener('click', (e) => {
+                    if (e.target === el.exitModal) {
+                        el.exitModal.classList.add('hidden');
+                    }
+                });
+
+                // Instalación PWA
+                window.addEventListener('beforeinstallprompt', (e) => {
+                    e.preventDefault();
+                    deferredPrompt = e;
+                    el.btnInstallApp.classList.add('highlight');
+                    el.installBtnText.textContent = 'Instalar App';
+                });
+
+                window.addEventListener('appinstalled', () => {
+                    deferredPrompt = null;
+                    el.btnInstallApp.classList.add('hidden');
+                    showToast('¡Cronómetro instalado en tu pantalla de inicio!');
+                });
+
+                el.btnInstallApp.addEventListener('click', async () => {
+                    if (deferredPrompt) {
+                        try {
+                            deferredPrompt.prompt();
+                            const choice = await deferredPrompt.userChoice;
+                            if (choice && choice.outcome === 'accepted') {
+                                deferredPrompt = null;
+                                el.btnInstallApp.classList.add('hidden');
+                            }
+                            return;
+                        } catch (err) {}
+                    }
+
+                    // Guía clara si está en file://, iOS Safari o navegador sin prompt automático
+                    const isLocal = window.location.protocol === 'file:';
+                    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+                    el.installModalList.innerHTML = '';
+
+                    if (isLocal) {
+                        el.installModalIntro.textContent = 'Estás abriendo este archivo directamente desde tus carpetas (file://). Tienes dos opciones para fijarlo como App:';
+                        el.installModalList.innerHTML = `
+                            <li><strong>Acceso directo en celular:</strong> Abre este archivo en Chrome o Safari, toca el menú del navegador (<strong>⋮</strong> o <strong>Compartir</strong>) y elige <em>"Agregar a la pantalla de inicio"</em>.</li>
+                            <li><strong>Instalación completa como App (Web App):</strong> Arrastra este archivo HTML a <strong>Netlify Drop</strong> (app.netlify.com/drop) o súbelo a <strong>GitHub Pages</strong> para obtener un enlace <code>https://</code> y tocar <em>"Instalar App"</em>.</li>
+                        `;
+                    } else if (isIOS) {
+                        el.installModalIntro.textContent = 'Para instalarlo en tu iPhone o iPad desde Safari:';
+                        el.installModalList.innerHTML = `
+                            <li>Toca el ícono <strong>Compartir</strong> (cuadro con flecha hacia arriba) en la barra inferior.</li>
+                            <li>Desliza hacia abajo y selecciona <strong>"Agregar a inicio"</strong>.</li>
+                        `;
+                    } else {
+                        el.installModalIntro.textContent = 'Fija este cronómetro desde las opciones de tu navegador:';
+                        el.installModalList.innerHTML = `
+                            <li>Abre el menú del navegador (<strong>⋮</strong> o <strong>⋯</strong> en la esquina superior derecha).</li>
+                            <li>Elige <strong>"Instalar Cronómetro Caminadora"</strong> o <strong>"Agregar a la pantalla de inicio"</strong>.</li>
+                        `;
+                    }
+
+                    el.installModal.classList.remove('hidden');
+                });
+
+                el.btnCloseInstallModal.addEventListener('click', () => {
+                    el.installModal.classList.add('hidden');
+                });
+
+                el.installModal.addEventListener('click', (e) => {
+                    if (e.target === el.installModal) {
+                        el.installModal.classList.add('hidden');
+                    }
+                });
+            }
+
+            /* ======================================================================
+               8. ARRANQUE INICIAL DE LA APLICACIÓN
+               ====================================================================== */
+            loadSettings();
+            renderSettingsUI();
+            updateAudioToggleUI();
+            bindAllEvents();
+            initPWAManifest();
+
+            // Ocultar botón instalar si ya está abierto como app instalada
+            try {
+                if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+                    el.btnInstallApp.classList.add('hidden');
+                }
+            } catch (e) {}
+        })();
+    </script>
+</body>
+</html>
