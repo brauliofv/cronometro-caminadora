@@ -9,7 +9,10 @@ Aplicación web en un solo archivo HTML pensada para rutinas de caminata por int
 4. **Uso como Web App:** Publicado en un enlace seguro (`https://`), puedes instalarlo en tu celular o computadora para abrirlo como aplicación.
 
 ---
+Usa el siguiente enlace para tus ejercicios cronometrados.
 
+https://brauliofv.github.io/cronometro-caminadora/
+---
 ## Apoya este proyecto
 Si esta herramienta te resulta útil en tus entrenamientos diarios, puedes apoyar su desarrollo aquí:  
 [Apoyar en Ko-fi](https://ko-fi.com/brauliofv)
