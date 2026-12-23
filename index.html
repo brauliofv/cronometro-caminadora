@@ -124,6 +124,11 @@
             background-image: none;
         }
 
+        .app-shell {
+            position: relative;
+            z-index: 1;
+        }
+
         .hidden {
             display: none !important;
         }
@@ -359,8 +364,8 @@
 
         .group-row {
             width: 100%;
-            min-height: 56px;
-            padding: 10px 16px;
+            min-height: 51px;
+            padding: 8px 16px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -761,7 +766,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 4px 0;
+            margin: 2px 0;
         }
 
         .countdown-halo {
@@ -830,11 +835,21 @@
             stroke: var(--next-phase-color);
         }
 
+        .clock-center-stack {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
         .giant-clock {
             position: relative;
             z-index: 2;
             font-variant-numeric: tabular-nums;
-            font-size: clamp(3.6rem, 15.5vw, 5.2rem);
+            font-size: clamp(3.5rem, 15vw, 5rem);
             font-weight: 800;
             line-height: 1;
             letter-spacing: -0.04em;
@@ -851,6 +866,276 @@
         @keyframes digitBeat {
             0% { transform: scale(1.11); }
             100% { transform: scale(1); }
+        }
+
+        .cadence-readout {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-variant-numeric: tabular-nums;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.82);
+            letter-spacing: 0.01em;
+        }
+
+        .cadence-readout.is-off {
+            color: rgba(255, 255, 255, 0.46);
+        }
+
+        /* Indicador de cadencia sin destellos: pisadas alternadas + péndulo deslizante */
+        .cadence-pacer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            width: min(272px, 80vw);
+            padding: 2px 4px;
+            margin: 2px 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .cadence-pacer.is-off {
+            opacity: 0.28;
+        }
+
+        .cadence-foot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            width: 34px;
+            color: rgba(255, 255, 255, 0.24);
+            transition: color 0.16s ease, transform 0.16s var(--ease-ios);
+            flex-shrink: 0;
+        }
+
+        .cadence-foot.is-left .foot-svg {
+            transform: rotate(-8deg);
+        }
+
+        .cadence-foot.is-right .foot-svg {
+            transform: rotate(8deg) scaleX(-1);
+        }
+
+        .foot-svg {
+            width: 20px;
+            height: 26px;
+            display: block;
+        }
+
+        .cadence-foot-label {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.34);
+            transition: color 0.16s ease;
+        }
+
+        .cadence-foot.is-step {
+            color: var(--accent);
+            transform: translateY(-2px) scale(1.1);
+        }
+
+        .cadence-foot.is-step .cadence-foot-label {
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .cadence-pendulum-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            position: relative;
+            height: 26px;
+            padding: 0 7px;
+        }
+
+        .cadence-pendulum-track {
+            position: relative;
+            width: 100%;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+        }
+
+        .pendulum-tick {
+            position: absolute;
+            top: 50%;
+            width: 2px;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.24);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .pendulum-tick.left { left: 0%; }
+        .pendulum-tick.mid {
+            left: 50%;
+            height: 7px;
+            background: rgba(255, 255, 255, 0.16);
+        }
+        .pendulum-tick.right { left: 100%; }
+
+        .cadence-pendulum-dot {
+            position: absolute;
+            top: 50%;
+            left: 0%;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid rgba(0, 0, 0, 0.32);
+            transform: translate(-50%, -50%);
+            will-change: left, transform;
+            transition: background-color 0.25s ease, transform 0.12s ease;
+        }
+
+        .cadence-pendulum-dot.is-impact {
+            transform: translate(-50%, -50%) scale(1.22);
+        }
+
+        .cadence-sheet-pair {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 10px;
+            background: #000000;
+            border: 1px solid var(--hairline);
+            border-radius: 16px;
+            padding: 14px 12px;
+        }
+
+        .cadence-pair-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .cadence-pair-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .cadence-pair-value {
+            font-variant-numeric: tabular-nums;
+            font-size: 2rem;
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+        }
+
+        .cadence-pair-unit {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .cadence-pair-arrow {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.07);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .sheet-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 14px;
+            padding: 10px 14px;
+        }
+
+        .sheet-toggle-text {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .sheet-toggle-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .sheet-toggle-sub {
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+        }
+
+        .ios-switch {
+            position: relative;
+            width: 50px;
+            height: 30px;
+            border-radius: 999px;
+            background: #39393D;
+            flex-shrink: 0;
+            transition: background-color 0.2s ease;
+        }
+
+        .ios-switch::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s var(--ease-ios);
+        }
+
+        .ios-switch[aria-checked="true"] {
+            background: #30D158;
+        }
+
+        .ios-switch[aria-checked="true"]::after {
+            transform: translateX(20px);
+        }
+
+        .sheet-stepper-single {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sheet-stepper-single label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .sheet-secondary-btn {
+            min-height: 44px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--hairline);
+            color: #FFFFFF;
+            font-size: 0.88rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .sheet-secondary-btn:active {
+            transform: scale(0.97);
+        }
+
+        .sheet-actions-col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
         .next-cue-line {
@@ -978,6 +1263,9 @@
             .countdown-halo.is-pulsing,
             .giant-clock.beat-pop {
                 animation: none !important;
+            }
+            .cadence-foot.is-step {
+                transform: none !important;
             }
             * {
                 transition-duration: 0.01ms !important;
@@ -1278,6 +1566,7 @@
     </style>
 </head>
 <body class="theme-setup">
+    <audio id="cadenceAudioEl" loop playsinline preload="auto" aria-hidden="true"></audio>
 
     <main class="app-shell">
         <!-- ======================================================================
@@ -1343,7 +1632,7 @@
                         <span class="phase-bar" style="background: var(--color-slow);"></span>
                         <span class="row-labels">
                             <span class="row-title">Paso Lento</span>
-                            <span class="row-sub">Ritmo suave de recuperación</span>
+                            <span class="row-sub" id="subSlowDisplay">Recuperación · 60 ppm</span>
                         </span>
                     </span>
                     <span class="row-right">
@@ -1357,7 +1646,7 @@
                         <span class="phase-bar" style="background: var(--color-fast);"></span>
                         <span class="row-labels">
                             <span class="row-title">Paso Rápido</span>
-                            <span class="row-sub">Ritmo firme y constante</span>
+                            <span class="row-sub" id="subFastDisplay">Ritmo firme · 120 ppm (2×)</span>
                         </span>
                     </span>
                     <span class="row-right">
@@ -1382,6 +1671,20 @@
                         </div>
                     </div>
                 </div>
+
+                <button type="button" class="group-row" id="btnEditCadence" aria-label="Configurar ritmo y cadencia">
+                    <span class="row-left">
+                        <span class="phase-bar" style="background: linear-gradient(180deg, var(--color-slow), var(--color-fast));"></span>
+                        <span class="row-labels">
+                            <span class="row-title">Ritmo (cadencia)</span>
+                            <span class="row-sub">Paso rápido al doble</span>
+                        </span>
+                    </span>
+                    <span class="row-right">
+                        <span class="row-value" id="valCadenceDisplay">60 · 120 ppm</span>
+                        <svg class="chevron-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+                    </span>
+                </button>
             </div>
 
             <!-- Zona inferior del pulgar -->
@@ -1467,7 +1770,40 @@
                         <circle class="ring-fill" id="blockRingFill" cx="120" cy="120" r="108"/>
                     </svg>
 
-                    <div class="giant-clock" id="activeTimerDisplay">03:00</div>
+                    <div class="clock-center-stack">
+                        <div class="giant-clock" id="activeTimerDisplay">03:00</div>
+                        <div class="cadence-readout" id="cadenceReadout">
+                            <span id="cadenceReadoutText">60 ppm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visualizador combinado: Pisada alternada (IZQ/DER) + Péndulo deslizante -->
+                <div class="cadence-pacer" id="cadencePacer" aria-hidden="true">
+                    <div class="cadence-foot is-left" id="cadenceFootLeft">
+                        <svg class="foot-svg" viewBox="0 0 24 32" aria-hidden="true">
+                            <path d="M12 3C8.5 3 6.2 6.3 6.2 10.6c0 3.2 1.2 5.9 2.2 7.4h7.2c1-1.5 2.2-4.2 2.2-7.4C17.8 6.3 15.5 3 12 3z" fill="currentColor"/>
+                            <rect x="8.6" y="20.4" width="6.8" height="8.2" rx="3.4" fill="currentColor"/>
+                        </svg>
+                        <span class="cadence-foot-label">IZQ</span>
+                    </div>
+
+                    <div class="cadence-pendulum-wrap">
+                        <div class="cadence-pendulum-track">
+                            <span class="pendulum-tick left"></span>
+                            <span class="pendulum-tick mid"></span>
+                            <span class="pendulum-tick right"></span>
+                            <span class="cadence-pendulum-dot" id="cadencePendulumDot"></span>
+                        </div>
+                    </div>
+
+                    <div class="cadence-foot is-right" id="cadenceFootRight">
+                        <svg class="foot-svg" viewBox="0 0 24 32" aria-hidden="true">
+                            <path d="M12 3C8.5 3 6.2 6.3 6.2 10.6c0 3.2 1.2 5.9 2.2 7.4h7.2c1-1.5 2.2-4.2 2.2-7.4C17.8 6.3 15.5 3 12 3z" fill="currentColor"/>
+                            <rect x="8.6" y="20.4" width="6.8" height="8.2" rx="3.4" fill="currentColor"/>
+                        </svg>
+                        <span class="cadence-foot-label">DER</span>
+                    </div>
                 </div>
 
                 <div class="next-cue-line" id="nextCueLine">
@@ -1555,6 +1891,72 @@
         </div>
     </div>
 
+    <!-- ======================================================================
+         BOTTOM SHEET: EDITOR DE RITMO / CADENCIA (PASO LENTO → 2× RÁPIDO)
+         ====================================================================== -->
+    <div class="sheet-overlay hidden" id="cadenceSheet" role="dialog" aria-modal="true" aria-labelledby="cadenceSheetTitle">
+        <div class="sheet-panel">
+            <div class="sheet-handle" aria-hidden="true"></div>
+
+            <div class="sheet-header">
+                <div class="sheet-title-wrap">
+                    <span class="phase-bar" style="height:20px; background: linear-gradient(180deg, var(--color-slow), var(--color-fast));"></span>
+                    <h2 class="sheet-title" id="cadenceSheetTitle">Ritmo de caminata</h2>
+                </div>
+                <button type="button" class="sheet-close-btn" id="btnCloseCadenceSheet">Listo</button>
+            </div>
+
+            <div class="cadence-sheet-pair" aria-live="polite">
+                <div class="cadence-pair-col">
+                    <span class="cadence-pair-label">Paso Lento</span>
+                    <span class="cadence-pair-value" id="cadenceSlowPreview" style="color: var(--color-slow);">60</span>
+                    <span class="cadence-pair-unit">pasos/min</span>
+                </div>
+                <span class="cadence-pair-arrow" aria-hidden="true">× 2</span>
+                <div class="cadence-pair-col">
+                    <span class="cadence-pair-label">Paso Rápido (auto)</span>
+                    <span class="cadence-pair-value" id="cadenceFastPreview" style="color: var(--color-fast);">120</span>
+                    <span class="cadence-pair-unit">pasos/min</span>
+                </div>
+            </div>
+
+            <div class="sheet-toggle-row">
+                <div class="sheet-toggle-text">
+                    <span class="sheet-toggle-title">Metrónomo y pulso visual</span>
+                    <span class="sheet-toggle-sub">Continúa sonando con la pantalla bloqueada</span>
+                </div>
+                <button type="button" class="ios-switch" id="cadenceToggleSwitch" role="switch" aria-checked="true" aria-label="Activar metrónomo de ritmo"></button>
+            </div>
+
+            <div class="preset-row" id="cadencePresetRow">
+                <button type="button" class="preset-btn" data-bpm="50">50</button>
+                <button type="button" class="preset-btn" data-bpm="60">60</button>
+                <button type="button" class="preset-btn" data-bpm="70">70</button>
+                <button type="button" class="preset-btn" data-bpm="80">80</button>
+                <button type="button" class="preset-btn" data-bpm="90">90</button>
+            </div>
+
+            <div class="sheet-stepper-single">
+                <label for="cadenceInputBpm">Paso lento (el rápido se calcula al doble)</label>
+                <div class="stepper-box">
+                    <button type="button" class="sheet-step-btn" id="cadenceBpmMinus" aria-label="Restar 2 pasos por minuto">−</button>
+                    <input type="number" id="cadenceInputBpm" min="40" max="100" step="1" value="60" inputmode="numeric">
+                    <button type="button" class="sheet-step-btn" id="cadenceBpmPlus" aria-label="Sumar 2 pasos por minuto">+</button>
+                </div>
+            </div>
+
+            <div class="sheet-actions-col">
+                <button type="button" class="sheet-secondary-btn" id="btnPreviewCadence">
+                    <svg class="icon-svg" style="width:16px;height:16px;" viewBox="0 0 24 24" aria-hidden="true">
+                        <polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/>
+                    </svg>
+                    <span id="btnPreviewCadenceText">Escuchar ritmo (lento → 2×)</span>
+                </button>
+                <button type="button" class="primary-cta" id="btnApplyCadenceSheet" style="min-height:50px;">Aplicar ritmo</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal de guía de instalación PWA -->
     <div class="modal-overlay hidden" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalHeading">
         <div class="modal-box">
@@ -1601,8 +2003,13 @@
                 fastMin: 3,
                 fastSec: 0,
                 rounds: 5,
+                slowBpm: 60,
+                cadenceEnabled: true,
                 muted: false
             };
+
+            const MIN_SLOW_BPM = 40;
+            const MAX_SLOW_BPM = 100;
 
             const PHASE_META = {
                 warmup: {
@@ -1657,6 +2064,8 @@
             let activeEditPhase = null;
             let draftMin = 0;
             let draftSec = 0;
+            let draftSlowBpm = 60;
+            let draftCadenceEnabled = true;
 
             // Motor de entrenamiento
             let blocks = [];
@@ -1670,6 +2079,17 @@
             let rafId = null;
             let intervalId = null;
             let lastCountdownBeat = null;
+            let lastCadenceBeatIndex = -1;
+
+            // Audio de cadencia continuo (loop WAV PCM para pantalla bloqueada)
+            const cadenceAudioUrls = {
+                warmup: null,
+                slow: null,
+                fast: null,
+                silent: null
+            };
+            let currentAudioLoopKey = null;
+            let cadencePreviewTimers = [];
 
             // APIs de sistema
             let audioContext = null;
@@ -1701,16 +2121,20 @@
                 setupTimelineTrack: document.getElementById('setupTimelineTrack'),
                 setupTimelineLegend: document.getElementById('setupTimelineLegend'),
                 valWarmupDisplay: document.getElementById('valWarmupDisplay'),
+                subSlowDisplay: document.getElementById('subSlowDisplay'),
                 valSlowDisplay: document.getElementById('valSlowDisplay'),
+                subFastDisplay: document.getElementById('subFastDisplay'),
                 valFastDisplay: document.getElementById('valFastDisplay'),
                 valRoundsDisplay: document.getElementById('valRoundsDisplay'),
                 btnRoundsMinus: document.getElementById('btnRoundsMinus'),
                 btnRoundsPlus: document.getElementById('btnRoundsPlus'),
+                btnEditCadence: document.getElementById('btnEditCadence'),
+                valCadenceDisplay: document.getElementById('valCadenceDisplay'),
                 btnStartWorkout: document.getElementById('btnStartWorkout'),
                 btnTestSounds: document.getElementById('btnTestSounds'),
                 btnRestoreDefault: document.getElementById('btnRestoreDefault'),
 
-                // Bottom Sheet
+                // Bottom Sheet tiempo
                 timeSheet: document.getElementById('timeSheet'),
                 sheetColorBar: document.getElementById('sheetColorBar'),
                 sheetTitle: document.getElementById('sheetTitle'),
@@ -1725,6 +2149,23 @@
                 btnCloseSheet: document.getElementById('btnCloseSheet'),
                 btnApplySheet: document.getElementById('btnApplySheet'),
 
+                // Bottom Sheet cadencia
+                cadenceSheet: document.getElementById('cadenceSheet'),
+                cadenceSlowPreview: document.getElementById('cadenceSlowPreview'),
+                cadenceFastPreview: document.getElementById('cadenceFastPreview'),
+                cadenceToggleSwitch: document.getElementById('cadenceToggleSwitch'),
+                cadencePresetRow: document.getElementById('cadencePresetRow'),
+                cadenceInputBpm: document.getElementById('cadenceInputBpm'),
+                cadenceBpmMinus: document.getElementById('cadenceBpmMinus'),
+                cadenceBpmPlus: document.getElementById('cadenceBpmPlus'),
+                btnPreviewCadence: document.getElementById('btnPreviewCadence'),
+                btnPreviewCadenceText: document.getElementById('btnPreviewCadenceText'),
+                btnCloseCadenceSheet: document.getElementById('btnCloseCadenceSheet'),
+                btnApplyCadenceSheet: document.getElementById('btnApplyCadenceSheet'),
+
+                // Audio continuo
+                cadenceAudioEl: document.getElementById('cadenceAudioEl'),
+
                 // Workout view
                 workoutView: document.getElementById('workoutView'),
                 wakeLockIndicator: document.getElementById('wakeLockIndicator'),
@@ -1738,6 +2179,12 @@
                 countdownHalo: document.getElementById('countdownHalo'),
                 blockRingFill: document.getElementById('blockRingFill'),
                 activeTimerDisplay: document.getElementById('activeTimerDisplay'),
+                cadenceReadout: document.getElementById('cadenceReadout'),
+                cadenceReadoutText: document.getElementById('cadenceReadoutText'),
+                cadencePacer: document.getElementById('cadencePacer'),
+                cadenceFootLeft: document.getElementById('cadenceFootLeft'),
+                cadenceFootRight: document.getElementById('cadenceFootRight'),
+                cadencePendulumDot: document.getElementById('cadencePendulumDot'),
                 nextCueLine: document.getElementById('nextCueLine'),
                 nextCueDot: document.getElementById('nextCueDot'),
                 activeNextText: document.getElementById('activeNextText'),
@@ -1899,6 +2346,281 @@
             }
 
             /* ======================================================================
+               3B. METRÓNOMO CONTINUO (WAV PCM + MEDIA SESSION) Y LATIDO VISUAL
+               ====================================================================== */
+            function getFastBpm(slowBpm = settings.slowBpm) {
+                return slowBpm * 2;
+            }
+
+            function getBlockBpm(blockType) {
+                return blockType === 'fast' ? getFastBpm() : settings.slowBpm;
+            }
+
+            function encodePcmToWavBlobUrl(samples, sampleRate) {
+                const byteLength = samples.length * 2;
+                const buffer = new ArrayBuffer(44 + byteLength);
+                const view = new DataView(buffer);
+
+                const writeStr = (offset, str) => {
+                    for (let i = 0; i < str.length; i++) {
+                        view.setUint8(offset + i, str.charCodeAt(i));
+                    }
+                };
+
+                writeStr(0, 'RIFF');
+                view.setUint32(4, 36 + byteLength, true);
+                writeStr(8, 'WAVE');
+                writeStr(12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true); // PCM
+                view.setUint16(22, 1, true); // mono
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, sampleRate * 2, true);
+                view.setUint16(32, 2, true);
+                view.setUint16(34, 16, true);
+                writeStr(36, 'data');
+                view.setUint32(40, byteLength, true);
+
+                let offset = 44;
+                for (let i = 0; i < samples.length; i++) {
+                    const s = Math.max(-1, Math.min(1, samples[i]));
+                    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+                    offset += 2;
+                }
+
+                const blob = new Blob([buffer], { type: 'audio/wav' });
+                return URL.createObjectURL(blob);
+            }
+
+            function buildCadenceWavUrl(bpm, style) {
+                const sampleRate = 22050;
+                // Patrón binario natural de caminata: 0 = IZQ (más grave), 1 = DER (apenas más agudo), mismo volumen
+                const beatsInMeasure = 2;
+                const beatSamples = Math.max(1, Math.round((60 / bpm) * sampleRate));
+                const totalSamples = beatSamples * beatsInMeasure;
+                const samples = new Float32Array(totalSamples);
+
+                let leftFreq = 261.63;   // Do4
+                let rightFreq = 293.66;  // Re4 (un tono suave arriba)
+                let peak = 0.21;
+                let hitSec = 0.09;
+                let isBright = false;
+
+                if (style === 'warmup') {
+                    leftFreq = 246.94;   // Si3
+                    rightFreq = 261.63;  // Do4 (variación mínima)
+                    peak = 0.16;
+                    hitSec = 0.082;
+                } else if (style === 'fast') {
+                    leftFreq = 493.88;   // Si4
+                    rightFreq = 554.37;  // Do#5 (un tono suave arriba)
+                    peak = 0.21;
+                    hitSec = 0.065;
+                    isBright = true;
+                }
+
+                const hitSamples = Math.min(beatSamples, Math.floor(hitSec * sampleRate));
+                const attackSamples = Math.max(1, Math.floor(0.004 * sampleRate));
+
+                for (let b = 0; b < beatsInMeasure; b++) {
+                    const freq = b === 0 ? leftFreq : rightFreq;
+                    const amp = peak;
+                    const startIdx = b * beatSamples;
+
+                    for (let i = 0; i < hitSamples; i++) {
+                        const t = i / sampleRate;
+                        const envAttack = i < attackSamples ? i / attackSamples : 1;
+                        const envDecay = Math.exp(-t * (isBright ? 38 : 26));
+                        let wave = Math.sin(2 * Math.PI * freq * t);
+                        if (isBright) {
+                            // Armónico sutil para distinguir el paso doble al aire libre sin sonar áspero
+                            wave = wave * 0.8 + Math.sin(2 * Math.PI * freq * 2 * t) * 0.2;
+                        }
+                        samples[startIdx + i] = wave * amp * envAttack * envDecay;
+                    }
+                }
+
+                return encodePcmToWavBlobUrl(samples, sampleRate);
+            }
+
+            function buildSilentWavUrl() {
+                const sampleRate = 8000;
+                const samples = new Float32Array(sampleRate);
+                return encodePcmToWavBlobUrl(samples, sampleRate);
+            }
+
+            function rebuildCadenceAudioAssets() {
+                Object.keys(cadenceAudioUrls).forEach((key) => {
+                    if (key !== 'silent' && cadenceAudioUrls[key]) {
+                        URL.revokeObjectURL(cadenceAudioUrls[key]);
+                        cadenceAudioUrls[key] = null;
+                    }
+                });
+
+                try {
+                    cadenceAudioUrls.warmup = buildCadenceWavUrl(settings.slowBpm, 'warmup');
+                    cadenceAudioUrls.slow = buildCadenceWavUrl(settings.slowBpm, 'slow');
+                    cadenceAudioUrls.fast = buildCadenceWavUrl(getFastBpm(), 'fast');
+                    if (!cadenceAudioUrls.silent) {
+                        cadenceAudioUrls.silent = buildSilentWavUrl();
+                    }
+                } catch (e) {}
+
+                currentAudioLoopKey = null;
+                if (isRunning && !isFinished) {
+                    syncCadenceAudioForBlock(false);
+                }
+            }
+
+            function resolveAudioLoopKey(block) {
+                if (!block) return 'silent';
+                if (settings.muted || !settings.cadenceEnabled) return 'silent';
+                if (block.type === 'fast') return 'fast';
+                if (block.type === 'warmup') return 'warmup';
+                return 'slow';
+            }
+
+            function syncCadenceAudioForBlock(restartFromBeatOne = false) {
+                const audioEl = el.cadenceAudioEl;
+                if (!audioEl) return;
+
+                if (!isRunning || isFinished || blocks.length === 0) {
+                    stopCadenceAudio();
+                    return;
+                }
+
+                const block = blocks[currentBlockIndex];
+                const key = resolveAudioLoopKey(block);
+                const url = cadenceAudioUrls[key] || cadenceAudioUrls.silent;
+                if (!url) return;
+
+                if (currentAudioLoopKey !== key) {
+                    currentAudioLoopKey = key;
+                    audioEl.src = url;
+                    try { audioEl.currentTime = 0; } catch (e) {}
+                } else if (restartFromBeatOne) {
+                    try { audioEl.currentTime = 0; } catch (e) {}
+                }
+
+                audioEl.loop = true;
+                audioEl.volume = 1;
+                audioEl.play().catch(() => {});
+            }
+
+            function stopCadenceAudio() {
+                const audioEl = el.cadenceAudioEl;
+                if (!audioEl) return;
+                try {
+                    audioEl.pause();
+                } catch (e) {}
+            }
+
+            function initMediaSessionHandlers() {
+                if (!('mediaSession' in navigator)) return;
+                const safeSet = (action, handler) => {
+                    try {
+                        navigator.mediaSession.setActionHandler(action, handler);
+                    } catch (e) {}
+                };
+
+                safeSet('play', () => {
+                    if (!isRunning && blocks.length > 0 && !isFinished) {
+                        resumeWorkout();
+                    }
+                });
+                safeSet('pause', () => {
+                    if (isRunning) pauseWorkout();
+                });
+                safeSet('stop', () => {
+                    if (isRunning) pauseWorkout();
+                });
+                safeSet('previoustrack', () => {
+                    if (blocks.length === 0 || isFinished) return;
+                    const block = blocks[currentBlockIndex];
+                    const elapsedInBlock = block.duration - blockRemainingSec;
+                    if (elapsedInBlock > 3 || currentBlockIndex === 0) {
+                        goToBlock(currentBlockIndex, true);
+                    } else {
+                        goToBlock(currentBlockIndex - 1, true);
+                    }
+                });
+                safeSet('nexttrack', () => {
+                    if (blocks.length === 0 || isFinished) return;
+                    goToBlock(currentBlockIndex + 1, true);
+                });
+            }
+
+            function updateMediaSession(block, nextBlock) {
+                if (!('mediaSession' in navigator)) return;
+                try {
+                    if (isFinished) {
+                        navigator.mediaSession.playbackState = 'paused';
+                        navigator.mediaSession.metadata = new MediaMetadata({
+                            title: 'Sesión completada',
+                            artist: `${settings.rounds} rondas completadas`,
+                            album: 'Caminadora · Ritmo'
+                        });
+                        return;
+                    }
+
+                    if (!block) {
+                        navigator.mediaSession.playbackState = 'none';
+                        return;
+                    }
+
+                    const bpm = getBlockBpm(block.type);
+                    const bpmSuffix = settings.cadenceEnabled
+                        ? (block.type === 'fast' ? ` · ${bpm} ppm (2×)` : ` · ${bpm} ppm`)
+                        : '';
+                    const phaseTitle = `${PHASE_META[block.type].title}${bpmSuffix}`;
+                    const roundPart = block.round > 0 ? `Ronda ${block.round}/${block.totalRounds}` : 'Preparación';
+                    const nextPart = nextBlock
+                        ? `Sig: ${PHASE_META[nextBlock.type].shortLabel}`
+                        : 'Último intervalo';
+
+                    const icon192 = new URL('./icons/icon-192.png', window.location.href).href;
+                    const icon512 = new URL('./icons/icon-512.png', window.location.href).href;
+
+                    navigator.mediaSession.playbackState = isRunning ? 'playing' : 'paused';
+                    navigator.mediaSession.metadata = new MediaMetadata({
+                        title: phaseTitle,
+                        artist: `${roundPart} · ${nextPart}`,
+                        album: 'Caminadora · Ritmo',
+                        artwork: [
+                            { src: icon192, sizes: '192x192', type: 'image/png' },
+                            { src: icon512, sizes: '512x512', type: 'image/png' }
+                        ]
+                    });
+                } catch (e) {}
+            }
+
+            function clearCadenceVisualBeats() {
+                el.cadenceFootLeft.classList.remove('is-step');
+                el.cadenceFootRight.classList.remove('is-step');
+                el.cadencePendulumDot.classList.remove('is-impact');
+                el.cadencePendulumDot.style.left = '0%';
+            }
+
+            function updateCadencePacer(elapsedInBlock, bpm) {
+                if (!settings.cadenceEnabled) return;
+                const phase = Math.max(0, elapsedInBlock) / (60 / bpm);
+                const beatIndex = Math.floor(phase);
+                // Oscilación armónica tipo péndulo (0 = pie izquierdo, 1 = pie derecho)
+                const pos = 0.5 - 0.5 * Math.cos(Math.PI * phase);
+                el.cadencePendulumDot.style.left = `${(pos * 100).toFixed(2)}%`;
+
+                const nearImpact = pos <= 0.045 || pos >= 0.955;
+                el.cadencePendulumDot.classList.toggle('is-impact', nearImpact);
+
+                if (beatIndex !== lastCadenceBeatIndex) {
+                    lastCadenceBeatIndex = beatIndex;
+                    const isLeft = beatIndex % 2 === 0;
+                    el.cadenceFootLeft.classList.toggle('is-step', isLeft);
+                    el.cadenceFootRight.classList.toggle('is-step', !isLeft);
+                }
+            }
+
+            /* ======================================================================
                4. SCREEN WAKE LOCK API
                ====================================================================== */
             function updateWakeLockUI(active) {
@@ -1962,6 +2684,8 @@
                 settings.fastMin = clampInt(settings.fastMin, 0, 60, 3);
                 settings.fastSec = clampInt(settings.fastSec, 0, 59, 0);
                 settings.rounds = clampInt(settings.rounds, 1, 30, 5);
+                settings.slowBpm = clampInt(settings.slowBpm, MIN_SLOW_BPM, MAX_SLOW_BPM, DEFAULT_SETTINGS.slowBpm);
+                settings.cadenceEnabled = settings.cadenceEnabled !== false;
 
                 if (settings.slowMin === 0 && settings.slowSec === 0) settings.slowSec = 10;
                 if (settings.fastMin === 0 && settings.fastSec === 0) settings.fastSec = 10;
@@ -1981,7 +2705,9 @@
                     settings.slowSec === DEFAULT_SETTINGS.slowSec &&
                     settings.fastMin === DEFAULT_SETTINGS.fastMin &&
                     settings.fastSec === DEFAULT_SETTINGS.fastSec &&
-                    settings.rounds === DEFAULT_SETTINGS.rounds
+                    settings.rounds === DEFAULT_SETTINGS.rounds &&
+                    settings.slowBpm === DEFAULT_SETTINGS.slowBpm &&
+                    settings.cadenceEnabled === DEFAULT_SETTINGS.cadenceEnabled
                 );
             }
 
@@ -2047,6 +2773,19 @@
                 el.valSlowDisplay.textContent = formatClockExact(slowTotal);
                 el.valFastDisplay.textContent = formatClockExact(fastTotal);
                 el.valRoundsDisplay.textContent = String(settings.rounds);
+
+                const fastBpm = getFastBpm();
+                if (settings.cadenceEnabled) {
+                    el.subSlowDisplay.textContent = `Recuperación · ${settings.slowBpm} ppm`;
+                    el.subFastDisplay.textContent = `Ritmo firme · ${fastBpm} ppm (2×)`;
+                    el.valCadenceDisplay.textContent = `${settings.slowBpm} · ${fastBpm} ppm`;
+                    el.valCadenceDisplay.classList.remove('is-empty');
+                } else {
+                    el.subSlowDisplay.textContent = 'Ritmo suave de recuperación';
+                    el.subFastDisplay.textContent = 'Ritmo firme y constante';
+                    el.valCadenceDisplay.textContent = 'Desactivado';
+                    el.valCadenceDisplay.classList.add('is-empty');
+                }
 
                 el.btnRestoreDefault.classList.toggle('is-dirty', !isDefaultRoutine());
 
@@ -2153,6 +2892,106 @@
                 saveSettings();
                 renderSettingsUI();
                 closeTimeSheet();
+            }
+
+            /* ======================================================================
+               6B. BOTTOM SHEET EDITOR DE RITMO / CADENCIA
+               ====================================================================== */
+            function stopCadencePreview() {
+                cadencePreviewTimers.forEach((id) => clearTimeout(id));
+                cadencePreviewTimers = [];
+                if (el.btnPreviewCadenceText) {
+                    el.btnPreviewCadenceText.textContent = 'Escuchar ritmo (lento → 2×)';
+                }
+            }
+
+            function renderCadenceSheetUI() {
+                const fastVal = getFastBpm(draftSlowBpm);
+                el.cadenceSlowPreview.textContent = String(draftSlowBpm);
+                el.cadenceFastPreview.textContent = String(fastVal);
+                el.cadenceInputBpm.value = String(draftSlowBpm);
+                el.cadenceToggleSwitch.setAttribute('aria-checked', String(draftCadenceEnabled));
+
+                el.cadencePresetRow.querySelectorAll('.preset-btn').forEach((btn) => {
+                    const presetBpm = parseInt(btn.getAttribute('data-bpm'), 10);
+                    btn.classList.toggle('active', presetBpm === draftSlowBpm);
+                });
+            }
+
+            function openCadenceSheet() {
+                stopCadencePreview();
+                draftSlowBpm = settings.slowBpm;
+                draftCadenceEnabled = settings.cadenceEnabled;
+                renderCadenceSheetUI();
+                el.cadenceSheet.classList.remove('hidden');
+            }
+
+            function closeCadenceSheet() {
+                stopCadencePreview();
+                el.cadenceSheet.classList.add('hidden');
+            }
+
+            function applyCadenceSheet() {
+                stopCadencePreview();
+                settings.slowBpm = clampInt(el.cadenceInputBpm.value, MIN_SLOW_BPM, MAX_SLOW_BPM, draftSlowBpm);
+                settings.cadenceEnabled = draftCadenceEnabled;
+                saveSettings();
+                rebuildCadenceAudioAssets();
+                renderSettingsUI();
+                el.cadenceSheet.classList.add('hidden');
+                if (settings.cadenceEnabled) {
+                    showToast(`Ritmo: ${settings.slowBpm} ppm lento · ${getFastBpm()} ppm rápido`);
+                } else {
+                    showToast('Metrónomo desactivado');
+                }
+            }
+
+            function playCadencePreview() {
+                stopCadencePreview();
+                unlockAudio();
+                if (settings.muted) {
+                    settings.muted = false;
+                    saveSettings();
+                    updateAudioToggleUI();
+                }
+
+                const slowBpm = clampInt(el.cadenceInputBpm.value, MIN_SLOW_BPM, MAX_SLOW_BPM, draftSlowBpm);
+                draftSlowBpm = slowBpm;
+                const fastBpm = getFastBpm(slowBpm);
+                const slowMs = (60 / slowBpm) * 1000;
+                const fastMs = (60 / fastBpm) * 1000;
+
+                el.btnPreviewCadenceText.textContent = `Reproduciendo: ${slowBpm} → ${fastBpm} ppm…`;
+                showToast(`Paso lento: ${slowBpm} ppm`);
+
+                // 4 pulsos lentos (IZQ / DER alternados al mismo volumen)
+                for (let i = 0; i < 4; i++) {
+                    const tid = setTimeout(() => {
+                        const freq = i % 2 === 0 ? 261.63 : 293.66;
+                        playTone(freq, 0.095, 0, 'sine', 0.23);
+                    }, Math.round(i * slowMs));
+                    cadencePreviewTimers.push(tid);
+                }
+
+                // 4 pulsos rápidos al doble (IZQ / DER alternados al mismo volumen)
+                const fastStartMs = 4 * slowMs;
+                const toastTid = setTimeout(() => {
+                    showToast(`Paso rápido (2×): ${fastBpm} ppm`);
+                }, Math.round(fastStartMs));
+                cadencePreviewTimers.push(toastTid);
+
+                for (let j = 0; j < 4; j++) {
+                    const tid = setTimeout(() => {
+                        const freq = j % 2 === 0 ? 493.88 : 554.37;
+                        playTone(freq, 0.075, 0, 'triangle', 0.23);
+                    }, Math.round(fastStartMs + j * fastMs));
+                    cadencePreviewTimers.push(tid);
+                }
+
+                const endTid = setTimeout(() => {
+                    stopCadencePreview();
+                }, Math.round(fastStartMs + 4 * fastMs + 180));
+                cadencePreviewTimers.push(endTid);
             }
 
             /* ======================================================================
@@ -2286,6 +3125,10 @@
                     el.activeTimerDisplay.classList.remove('beat-pop');
                     el.clockRingWrap.classList.remove('is-countdown');
                     el.blockRingFill.style.strokeDashoffset = '0';
+                    clearCadenceVisualBeats();
+                    el.cadencePacer.classList.add('hidden');
+                    el.cadenceReadout.classList.add('is-off');
+                    el.cadenceReadoutText.textContent = 'Rutina completada';
 
                     el.activeRoundText.textContent = `${settings.rounds} de ${settings.rounds} rondas`;
                     el.activeSessionPct.textContent = '100%';
@@ -2324,6 +3167,19 @@
                 const isCountdown = isRunning && ceilSec <= 3 && ceilSec > 0;
                 el.clockRingWrap.classList.toggle('is-countdown', isCountdown);
                 el.nextCueLine.classList.toggle('is-imminent', isCountdown);
+
+                const activeBpm = getBlockBpm(block.type);
+                el.cadencePacer.classList.remove('hidden');
+                el.cadencePacer.classList.toggle('is-off', !settings.cadenceEnabled);
+                if (settings.cadenceEnabled) {
+                    el.cadenceReadout.classList.remove('is-off');
+                    el.cadenceReadoutText.textContent = block.type === 'fast'
+                        ? `${activeBpm} ppm · 2×`
+                        : `${activeBpm} ppm`;
+                } else {
+                    el.cadenceReadout.classList.add('is-off');
+                    el.cadenceReadoutText.textContent = 'Sin metrónomo';
+                }
 
                 const currentElapsed = Math.max(0, block.duration - blockRemainingSec);
                 const totalElapsed = Math.min(totalDurationSec, Math.max(0, elapsedBeforeCurrentBlock + currentElapsed));
@@ -2399,7 +3255,11 @@
                 isRunning = false;
                 isFinished = true;
                 blockRemainingSec = 0;
+                lastCadenceBeatIndex = -1;
+                clearCadenceVisualBeats();
+                stopCadenceAudio();
                 releaseScreenWakeLock();
+                updateMediaSession(null, null);
                 if (announce) playPhaseCue('done');
                 renderWorkoutScreen();
             }
@@ -2420,10 +3280,17 @@
                 blockRemainingSec = blocks[currentBlockIndex].duration;
                 endTimestamp = Date.now() + blockRemainingSec * 1000;
                 lastCountdownBeat = null;
+                lastCadenceBeatIndex = -1;
 
+                const block = blocks[currentBlockIndex];
+                const nextBlock = blocks[currentBlockIndex + 1] || null;
                 if (announce) {
-                    playPhaseCue(blocks[currentBlockIndex].type);
+                    playPhaseCue(block.type);
                 }
+                if (isRunning) {
+                    syncCadenceAudioForBlock(true);
+                }
+                updateMediaSession(block, nextBlock);
                 renderWorkoutScreen();
             }
 
@@ -2431,6 +3298,7 @@
                 if (!isRunning) return;
 
                 let msLeft = endTimestamp - Date.now();
+                let changedBlock = false;
 
                 while (msLeft <= 0) {
                     const nextIdx = currentBlockIndex + 1;
@@ -2444,19 +3312,34 @@
                         .reduce((sum, b) => sum + b.duration, 0);
                     endTimestamp += blocks[currentBlockIndex].duration * 1000;
                     lastCountdownBeat = null;
+                    lastCadenceBeatIndex = -1;
+                    changedBlock = true;
                     msLeft = endTimestamp - Date.now();
                     if (msLeft > 0) {
                         playPhaseCue(blocks[currentBlockIndex].type);
                     }
                 }
 
+                const block = blocks[currentBlockIndex];
+                if (changedBlock) {
+                    syncCadenceAudioForBlock(true);
+                    updateMediaSession(block, blocks[currentBlockIndex + 1] || null);
+                }
+
                 blockRemainingSec = Math.max(0, msLeft / 1000);
                 const wholeSec = Math.ceil(blockRemainingSec);
+                const isCountdown = wholeSec <= 3 && wholeSec >= 1;
 
-                if (wholeSec <= 3 && wholeSec >= 1 && wholeSec !== lastCountdownBeat) {
+                if (isCountdown && wholeSec !== lastCountdownBeat) {
                     lastCountdownBeat = wholeSec;
                     playCountdownTick(wholeSec);
                     triggerCountdownVisualBeat();
+                }
+
+                if (settings.cadenceEnabled && document.visibilityState === 'visible') {
+                    const elapsedInBlock = Math.max(0, block.duration - blockRemainingSec);
+                    const bpm = getBlockBpm(block.type);
+                    updateCadencePacer(elapsedInBlock, bpm);
                 }
 
                 renderWorkoutScreen();
@@ -2483,7 +3366,12 @@
             function pauseWorkout() {
                 isRunning = false;
                 stopTickerLoops();
+                stopCadenceAudio();
+                clearCadenceVisualBeats();
                 releaseScreenWakeLock();
+                if (blocks.length > 0 && !isFinished) {
+                    updateMediaSession(blocks[currentBlockIndex], blocks[currentBlockIndex + 1] || null);
+                }
                 renderWorkoutScreen();
             }
 
@@ -2496,6 +3384,8 @@
                 isRunning = true;
                 endTimestamp = Date.now() + blockRemainingSec * 1000;
                 requestScreenWakeLock();
+                syncCadenceAudioForBlock(false);
+                updateMediaSession(blocks[currentBlockIndex], blocks[currentBlockIndex + 1] || null);
                 startTickerLoops();
                 renderWorkoutScreen();
             }
@@ -2503,8 +3393,14 @@
             function stopAndExitToSetup() {
                 isRunning = false;
                 isFinished = false;
+                lastCadenceBeatIndex = -1;
                 stopTickerLoops();
+                stopCadenceAudio();
+                clearCadenceVisualBeats();
                 releaseScreenWakeLock();
+                if ('mediaSession' in navigator) {
+                    try { navigator.mediaSession.playbackState = 'none'; } catch (e) {}
+                }
                 switchView('setup');
             }
 
@@ -2512,6 +3408,9 @@
                 settings.muted = !settings.muted;
                 saveSettings();
                 updateAudioToggleUI();
+                if (isRunning && !isFinished) {
+                    syncCadenceAudioForBlock(false);
+                }
                 if (!settings.muted) {
                     unlockAudio();
                     playTone(587.33, 0.14, 0, 'sine', 0.3);
@@ -2603,6 +3502,49 @@
                     if (e.target === el.timeSheet) closeTimeSheet();
                 });
 
+                // Controles del Bottom Sheet de cadencia
+                el.btnEditCadence.addEventListener('click', openCadenceSheet);
+                el.cadenceToggleSwitch.addEventListener('click', () => {
+                    draftCadenceEnabled = !draftCadenceEnabled;
+                    renderCadenceSheetUI();
+                });
+                el.cadencePresetRow.querySelectorAll('.preset-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        draftSlowBpm = clampInt(btn.getAttribute('data-bpm'), MIN_SLOW_BPM, MAX_SLOW_BPM, 60);
+                        renderCadenceSheetUI();
+                    });
+                });
+                el.cadenceBpmMinus.addEventListener('click', () => {
+                    draftSlowBpm = clampInt(draftSlowBpm - 2, MIN_SLOW_BPM, MAX_SLOW_BPM, 60);
+                    renderCadenceSheetUI();
+                });
+                el.cadenceBpmPlus.addEventListener('click', () => {
+                    draftSlowBpm = clampInt(draftSlowBpm + 2, MIN_SLOW_BPM, MAX_SLOW_BPM, 60);
+                    renderCadenceSheetUI();
+                });
+                el.cadenceInputBpm.addEventListener('change', () => {
+                    draftSlowBpm = clampInt(el.cadenceInputBpm.value, MIN_SLOW_BPM, MAX_SLOW_BPM, draftSlowBpm);
+                    renderCadenceSheetUI();
+                });
+                el.cadenceInputBpm.addEventListener('input', () => {
+                    const parsed = parseInt(el.cadenceInputBpm.value, 10);
+                    if (!Number.isNaN(parsed) && parsed >= MIN_SLOW_BPM && parsed <= MAX_SLOW_BPM) {
+                        draftSlowBpm = parsed;
+                        el.cadenceSlowPreview.textContent = String(draftSlowBpm);
+                        el.cadenceFastPreview.textContent = String(getFastBpm(draftSlowBpm));
+                        el.cadencePresetRow.querySelectorAll('.preset-btn').forEach((btn) => {
+                            const presetBpm = parseInt(btn.getAttribute('data-bpm'), 10);
+                            btn.classList.toggle('active', presetBpm === draftSlowBpm);
+                        });
+                    }
+                });
+                el.btnPreviewCadence.addEventListener('click', playCadencePreview);
+                el.btnCloseCadenceSheet.addEventListener('click', applyCadenceSheet);
+                el.btnApplyCadenceSheet.addEventListener('click', applyCadenceSheet);
+                el.cadenceSheet.addEventListener('click', (e) => {
+                    if (e.target === el.cadenceSheet) closeCadenceSheet();
+                });
+
                 el.btnStartWorkout.addEventListener('click', startWorkoutSession);
 
                 el.btnTestSounds.addEventListener('click', () => {
@@ -2626,8 +3568,9 @@
                     const keepMuted = settings.muted;
                     settings = { ...DEFAULT_SETTINGS, muted: keepMuted };
                     saveSettings();
+                    rebuildCadenceAudioAssets();
                     renderSettingsUI();
-                    showToast('Rutina médica restaurada (30 min)');
+                    showToast('Rutina médica restaurada (30 min · 60/120 ppm)');
                 });
 
                 el.btnToggleAudio.addEventListener('click', toggleAudioMute);
@@ -2679,6 +3622,8 @@
                 document.addEventListener('visibilitychange', () => {
                     if (document.visibilityState === 'visible' && isRunning) {
                         requestScreenWakeLock();
+                        syncCadenceAudioForBlock(false);
+                        updateMediaSession(blocks[currentBlockIndex], blocks[currentBlockIndex + 1] || null);
                         timerTick();
                     }
                 });
@@ -2686,6 +3631,7 @@
                 document.addEventListener('keydown', (e) => {
                     if (e.key === 'Escape') {
                         if (!el.timeSheet.classList.contains('hidden')) closeTimeSheet();
+                        if (!el.cadenceSheet.classList.contains('hidden')) closeCadenceSheet();
                         if (!el.exitModal.classList.contains('hidden')) el.exitModal.classList.add('hidden');
                         if (!el.installModal.classList.contains('hidden')) el.installModal.classList.add('hidden');
                     }
@@ -2753,6 +3699,8 @@
                9. ARRANQUE INICIAL
                ====================================================================== */
             loadSettings();
+            rebuildCadenceAudioAssets();
+            initMediaSessionHandlers();
             renderSettingsUI();
             updateAudioToggleUI();
             bindAllEvents();

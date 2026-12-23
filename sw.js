@@ -1,4 +1,4 @@
-const CACHE_NAME = 'caminadora-pwa-v4';
+const CACHE_NAME = 'caminadora-pwa-v7';
 const PRECACHE_URLS = [
   './',
   './index.html',
