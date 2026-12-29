@@ -26,6 +26,12 @@ app.use('/icons', express.static(path.join(__dirname, 'icons'), {
   maxAge: '7d'
 }));
 
+app.get('/rest-timer.js', (_req, res) => {
+  res.type('application/javascript; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.sendFile(path.join(__dirname, 'rest-timer.js'));
+});
+
 app.get(['/', '/index.html'], (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });

@@ -1,7 +1,8 @@
-const CACHE_NAME = 'caminadora-pwa-v7';
+const CACHE_NAME = 'caminadora-pwa-v9';
 const PRECACHE_URLS = [
   './',
   './index.html',
+  './rest-timer.js',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
