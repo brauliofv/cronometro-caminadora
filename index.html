@@ -2957,16 +2957,21 @@
                         <span class="sheet-toggle-title">Activar disparador físico</span>
                         <span class="sheet-toggle-sub">1 toque: serie / pausa · 2 toques: ejercicio / saltar</span>
                     </div>
-                    <button type="button" class="ios-switch" id="restToggleBt" role="switch" aria-checked="true" aria-label="Activar disparador Bluetooth"></button>
+                    <button type="button" class="ios-switch" id="restToggleBt" role="switch" aria-checked="false" aria-label="Activar disparador Bluetooth"></button>
                 </div>
 
-                <p class="inline-hint-text" id="restBtCurrentMap">Teclas activas: Enter, Espacio, Vol+, Play/Pausa</p>
-                <div class="bt-map-row">
-                    <button type="button" class="bt-map-btn" id="btnMapBtKey">Mapear botón</button>
-                    <button type="button" class="bt-clear-btn hidden" id="btnClearBtMap">Restaurar</button>
+                <div class="hidden" id="restBtPanelBody" style="display:flex; flex-direction:column; gap:10px;">
+                    <p class="inline-warn-box hidden" id="restBtWarning"></p>
+                    <p class="inline-hint-text" id="restBtCurrentMap">Teclas activas: Enter, Espacio, Vol+, Play/Pausa</p>
+                    <div class="bt-map-row">
+                        <button type="button" class="bt-map-btn" id="btnMapBtKey">Mapear botón</button>
+                        <button type="button" class="bt-clear-btn hidden" id="btnClearBtMap">Restaurar</button>
+                    </div>
+                    <p class="inline-warn-box hidden" id="restBtMappingHint">Presiona ahora el botón físico de tu disparador Bluetooth (Esc para cancelar).</p>
+                    <p class="inline-hint-text" id="restBtLastKey">Prueba tu control aquí para confirmar que el navegador recibe la pulsación.</p>
+                    <button type="button" class="sheet-secondary-btn hidden" id="btnCheckBtSystem">Verificar / Encender Bluetooth</button>
+                    <button type="button" class="text-action-btn" id="btnGuideBtFromSettings" style="padding:2px 0; justify-content:flex-start;">Ver guía para vincular Bluetooth →</button>
                 </div>
-                <p class="inline-warn-box hidden" id="restBtMappingHint">Presiona ahora el botón físico de tu disparador Bluetooth (Esc para cancelar).</p>
-                <button type="button" class="text-action-btn" id="btnGuideBtFromSettings" style="padding:2px 0; justify-content:flex-start;">Ver guía para vincular Bluetooth →</button>
             </div>
 
             <!-- 4. Disparador de Voz -->

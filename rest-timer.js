@@ -15,8 +15,8 @@
         warning10sEnabled: true,
         speechEnabled: true,
         vibrateEnabled: true,
-        btEnabled: true,
-        btMappedKey: null,   // { key, code, label }
+        btEnabled: false,
+        btMappedKey: null,   // { key, code, keyCode, label }
         voiceEnabled: false,
         cmdSet: 'serie, descanso',
         cmdExercise: 'ejercicio, cambio',
@@ -50,6 +50,8 @@
         'MediaTrackNext'
     ]);
 
+    const BT_DEFAULT_KEYCODES = new Set([13, 24, 32, 38, 176, 179]);
+
     const VOICE_DEBOUNCE_MS = 1500;
     const CLAP_MIN_WINDOW_MS = 150;
     const CLAP_MAX_WINDOW_MS = 600;
@@ -79,6 +81,9 @@
     let isMappingBt = false;
     let btClickTimer = null;
     let btClickCount = 0;
+    let btAvailability = null; // null (desconocido / sin API) | true | false
+    let btStatusMessage = '';
+    let btStatusIsWarn = false;
 
     // Reconocimiento de voz
     let recognition = null;
@@ -149,8 +154,9 @@
             'restExPreviewLabel',
             'restToggleWarn10', 'restToggleSpeech', 'restToggleVibrate', 'btnTestRestAlert',
             // BT
-            'restToggleBt', 'restBtCurrentMap', 'btnMapBtKey', 'btnClearBtMap',
-            'restBtMappingHint',
+            'restToggleBt', 'restBtPanelBody', 'restBtWarning',
+            'restBtCurrentMap', 'btnMapBtKey', 'btnClearBtMap',
+            'restBtMappingHint', 'restBtLastKey', 'btnCheckBtSystem',
             // Voice
             'restToggleVoice', 'restVoiceWarning', 'restVoicePanelBody',
             'restVoiceLastHeard', 'restCmdSet', 'restCmdExercise',
@@ -232,7 +238,7 @@
         settings.warning10sEnabled = settings.warning10sEnabled !== false;
         settings.speechEnabled = settings.speechEnabled !== false;
         settings.vibrateEnabled = settings.vibrateEnabled !== false;
-        settings.btEnabled = settings.btEnabled !== false;
+        settings.btEnabled = Boolean(settings.btEnabled);
         settings.voiceEnabled = Boolean(settings.voiceEnabled);
         settings.clapEnabled = Boolean(settings.clapEnabled);
         if (!['pause', 'skip', 'plus15'].includes(settings.clapAction)) {
@@ -551,27 +557,124 @@
     /* ==========================================================================
        7. DISPARADOR 1 · BOTÓN BLUETOOTH / MULTIMEDIA + MAPEO
        ========================================================================== */
-    function formatKeyLabel(key, code) {
-        if (key === ' ' || code === 'Space') return 'Espacio';
-        if (key === 'AudioVolumeUp' || code === 'AudioVolumeUp' || code === 'VolumeUp') return 'Volumen +';
-        if (key === 'AudioVolumeDown' || code === 'AudioVolumeDown' || code === 'VolumeDown') return 'Volumen −';
-        if (key === 'ArrowUp') return 'Flecha ↑';
-        if (key === 'ArrowDown') return 'Flecha ↓';
-        if (key === 'Enter' || code === 'NumpadEnter') return 'Enter';
-        if (key === 'MediaPlayPause') return 'Play / Pausa';
-        if (key === 'MediaTrackNext') return 'Siguiente';
-        if (key === 'MediaTrackPrevious') return 'Anterior';
-        return key || code || 'Tecla';
+    function formatKeyLabel(key, code, keyCode) {
+        if (key === ' ' || code === 'Space' || keyCode === 32) return 'Espacio';
+        if (key === 'AudioVolumeUp' || code === 'AudioVolumeUp' || code === 'VolumeUp' || keyCode === 24) return 'Volumen +';
+        if (key === 'AudioVolumeDown' || code === 'AudioVolumeDown' || code === 'VolumeDown' || keyCode === 25) return 'Volumen −';
+        if (key === 'ArrowUp' || keyCode === 38) return 'Flecha ↑';
+        if (key === 'ArrowDown' || keyCode === 40) return 'Flecha ↓';
+        if (key === 'Enter' || code === 'NumpadEnter' || keyCode === 13) return 'Enter';
+        if (key === 'MediaPlayPause' || keyCode === 179) return 'Play / Pausa';
+        if (key === 'MediaTrackNext' || keyCode === 176) return 'Siguiente';
+        if (key === 'MediaTrackPrevious' || keyCode === 177) return 'Anterior';
+        if (key && key !== 'Unidentified') return key;
+        if (code) return code;
+        if (keyCode) return `Código ${keyCode}`;
+        return 'Tecla';
     }
 
     function isBtKeyMatch(e) {
+        const kc = e.keyCode || e.which || 0;
         if (settings.btMappedKey) {
             return (
-                (settings.btMappedKey.code && e.code === settings.btMappedKey.code) ||
-                (settings.btMappedKey.key && e.key === settings.btMappedKey.key)
+                (settings.btMappedKey.code && e.code && e.code === settings.btMappedKey.code) ||
+                (settings.btMappedKey.key && e.key && e.key !== 'Unidentified' && e.key === settings.btMappedKey.key) ||
+                (settings.btMappedKey.keyCode && kc && kc === settings.btMappedKey.keyCode)
             );
         }
-        return BT_DEFAULT_KEYS.has(e.key) || BT_DEFAULT_CODES.has(e.code);
+        return (
+            (e.key && e.key !== 'Unidentified' && BT_DEFAULT_KEYS.has(e.key)) ||
+            (e.code && BT_DEFAULT_CODES.has(e.code)) ||
+            (kc && BT_DEFAULT_KEYCODES.has(kc))
+        );
+    }
+
+    async function checkBluetoothAvailability(notifyIfUnavailable = false) {
+        const hasWebBt = Boolean(navigator.bluetooth);
+        if (hasWebBt && typeof navigator.bluetooth.getAvailability === 'function') {
+            try {
+                const available = await navigator.bluetooth.getAvailability();
+                btAvailability = available;
+                if (!available) {
+                    btStatusMessage = 'No se detecta Bluetooth encendido o disponible. Enciéndelo en los Ajustes de tu teléfono o pulsa "Verificar / Encender Bluetooth".';
+                    btStatusIsWarn = true;
+                    if (notifyIfUnavailable) showToast('Bluetooth apagado o no disponible');
+                } else {
+                    btStatusMessage = 'Bluetooth disponible. Si tu botón aún no responde, vincúlalo en los Ajustes del móvil y luego usa "Mapear botón".';
+                    btStatusIsWarn = false;
+                }
+            } catch (e) {
+                btAvailability = null;
+                btStatusMessage = 'No se pudo consultar el estado del Bluetooth. Asegúrate de tenerlo encendido y el control emparejado.';
+                btStatusIsWarn = true;
+            }
+        } else {
+            btAvailability = null;
+            btStatusMessage = 'Este navegador no informa si el Bluetooth está encendido. Enciéndelo manualmente en los Ajustes del móvil; los botones HID funcionan como teclado o control multimedia.';
+            btStatusIsWarn = true;
+        }
+        updateBtPanelUI();
+        updateStatusStrip();
+    }
+
+    async function promptSystemBluetooth() {
+        if (!navigator.bluetooth || typeof navigator.bluetooth.requestDevice !== 'function') {
+            showToast('Abre Ajustes del móvil para encender Bluetooth');
+            return;
+        }
+        try {
+            const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+            btAvailability = true;
+            btStatusIsWarn = false;
+            const devName = device && device.name ? device.name : 'dispositivo Bluetooth';
+            btStatusMessage = `Detectado: ${devName}. Para usarlo como disparador de teclas, asegúrate de que esté emparejado en los Ajustes del móvil y pulsa "Mapear botón".`;
+            showToast(`Bluetooth activo: ${devName}`);
+        } catch (err) {
+            const name = err && err.name ? err.name : '';
+            if (name === 'NotFoundError') {
+                // El usuario cerró el selector de Chrome tras verificar Bluetooth
+                await checkBluetoothAvailability(false);
+                showToast('Búsqueda cancelada');
+            } else {
+                btAvailability = false;
+                btStatusIsWarn = true;
+                btStatusMessage = 'No se pudo abrir Bluetooth (puede estar apagado o bloqueado). Enciéndelo en los Ajustes de Android y vuelve a intentar.';
+                showToast('Enciende el Bluetooth en tu dispositivo');
+            }
+        }
+        updateBtPanelUI();
+        updateStatusStrip();
+    }
+
+    function updateBtPanelUI() {
+        if (!el.restToggleBt) return;
+        el.restToggleBt.setAttribute('aria-checked', String(settings.btEnabled));
+        el.restBtPanelBody.classList.toggle('hidden', !settings.btEnabled);
+        el.restBtPanelBody.style.display = settings.btEnabled ? 'flex' : '';
+
+        if (el.btnCheckBtSystem) {
+            const canPrompt = Boolean(navigator.bluetooth && typeof navigator.bluetooth.requestDevice === 'function');
+            el.btnCheckBtSystem.classList.toggle('hidden', !canPrompt);
+        }
+
+        if (el.restBtWarning) {
+            if (settings.btEnabled && btStatusMessage) {
+                el.restBtWarning.textContent = btStatusMessage;
+                el.restBtWarning.classList.toggle('hidden', false);
+                el.restBtWarning.classList.toggle('inline-hint-text', !btStatusIsWarn);
+                el.restBtWarning.classList.toggle('inline-warn-box', btStatusIsWarn);
+            } else {
+                el.restBtWarning.classList.add('hidden');
+            }
+        }
+
+        if (settings.btMappedKey) {
+            el.restBtCurrentMap.textContent = `Botón asignado: ${settings.btMappedKey.label}`;
+            el.btnClearBtMap.classList.remove('hidden');
+        } else {
+            el.restBtCurrentMap.textContent = 'Teclas activas: Enter, Espacio, Vol+, Play/Pausa';
+            el.btnClearBtMap.classList.add('hidden');
+        }
     }
 
     function executeBtSinglePress() {
@@ -625,6 +728,9 @@
     function handleKeydown(e) {
         if (currentMode !== 'rest') return;
 
+        const kc = e.keyCode || e.which || 0;
+        const label = formatKeyLabel(e.key, e.code, kc);
+
         // Modo captura de tecla para mapear botón Bluetooth físico
         if (isMappingBt) {
             if (e.key === 'Escape') {
@@ -633,11 +739,13 @@
             }
             e.preventDefault();
             e.stopPropagation();
-            const label = formatKeyLabel(e.key, e.code);
-            settings.btMappedKey = { key: e.key, code: e.code, label };
+            settings.btMappedKey = { key: e.key, code: e.code, keyCode: kc, label };
             settings.btEnabled = true;
             saveSettings();
             cancelBtMapping();
+            if (el.restBtLastKey) {
+                el.restBtLastKey.textContent = `Última pulsación recibida: ${label}${kc ? ` (código ${kc})` : ''}`;
+            }
             renderSettingsSheet();
             updateStatusStrip();
             showToast(`Botón asignado: ${label}`);
@@ -652,7 +760,15 @@
             return;
         }
         if (!el.restSettingsSheet.classList.contains('hidden')) {
-            if (e.key === 'Escape') closeRestSettings();
+            if (e.key === 'Escape') {
+                closeRestSettings();
+                return;
+            }
+            // Diagnóstico en vivo dentro de Ajustes para confirmar si el control llega al navegador
+            if (settings.btEnabled && el.restBtLastKey) {
+                const matched = isBtKeyMatch(e) ? ' · ✓ coincide' : '';
+                el.restBtLastKey.textContent = `Pulsación recibida: ${label}${kc ? ` (código ${kc})` : ''}${matched}`;
+            }
             return;
         }
 
@@ -1075,13 +1191,18 @@
        ========================================================================== */
     function updateStatusStrip() {
         // Bluetooth
-        el.restStatusBt.classList.toggle('is-active', settings.btEnabled);
-        el.restStatusBt.classList.remove('is-warn');
-        if (settings.btEnabled) {
+        if (!settings.btEnabled) {
+            el.restStatusBt.classList.remove('is-active', 'is-warn');
+            el.restStatusBtText.textContent = 'BT off';
+        } else if (btAvailability === false) {
+            el.restStatusBt.classList.remove('is-active');
+            el.restStatusBt.classList.add('is-warn');
+            el.restStatusBtText.textContent = 'BT apagado';
+        } else {
+            el.restStatusBt.classList.remove('is-warn');
+            el.restStatusBt.classList.add('is-active');
             const label = settings.btMappedKey ? settings.btMappedKey.label : 'listo';
             el.restStatusBtText.textContent = `BT ${label}`;
-        } else {
-            el.restStatusBtText.textContent = 'BT off';
         }
 
         // Micrófono (Voz / Aplauso)
@@ -1191,15 +1312,7 @@
         el.restToggleWarn10.setAttribute('aria-checked', String(settings.warning10sEnabled));
         el.restToggleSpeech.setAttribute('aria-checked', String(settings.speechEnabled));
         el.restToggleVibrate.setAttribute('aria-checked', String(settings.vibrateEnabled));
-        el.restToggleBt.setAttribute('aria-checked', String(settings.btEnabled));
-
-        if (settings.btMappedKey) {
-            el.restBtCurrentMap.textContent = `Botón asignado: ${settings.btMappedKey.label}`;
-            el.btnClearBtMap.classList.remove('hidden');
-        } else {
-            el.restBtCurrentMap.textContent = 'Teclas activas: Enter, Espacio, Vol+, Play/Pausa';
-            el.btnClearBtMap.classList.add('hidden');
-        }
+        updateBtPanelUI();
 
         el.restCmdSet.value = settings.cmdSet;
         el.restCmdExercise.value = settings.cmdExercise;
@@ -1510,9 +1623,17 @@
         // Bluetooth
         el.restToggleBt.addEventListener('click', () => {
             settings.btEnabled = !settings.btEnabled;
+            if (!settings.btEnabled && isMappingBt) {
+                cancelBtMapping();
+            }
             saveSettings();
-            renderSettingsSheet();
-            updateStatusStrip();
+            if (settings.btEnabled) {
+                checkBluetoothAvailability(true);
+            } else {
+                btStatusMessage = '';
+                updateBtPanelUI();
+                updateStatusStrip();
+            }
         });
         el.btnMapBtKey.addEventListener('click', () => {
             if (isMappingBt) cancelBtMapping();
@@ -1521,10 +1642,13 @@
         el.btnClearBtMap.addEventListener('click', () => {
             settings.btMappedKey = null;
             saveSettings();
-            renderSettingsSheet();
+            updateBtPanelUI();
             updateStatusStrip();
             showToast('Mapeo Bluetooth restaurado');
         });
+        if (el.btnCheckBtSystem) {
+            el.btnCheckBtSystem.addEventListener('click', promptSystemBluetooth);
+        }
 
         // Voz
         el.restToggleVoice.addEventListener('click', () => {
@@ -1593,6 +1717,19 @@
         el.restRingFill.style.strokeDashoffset = '0';
 
         loadSettings();
+        if (settings.btEnabled) {
+            checkBluetoothAvailability(false);
+        }
+        try {
+            if (navigator.bluetooth && typeof navigator.bluetooth.addEventListener === 'function') {
+                navigator.bluetooth.addEventListener('availabilitychanged', (event) => {
+                    btAvailability = Boolean(event.value);
+                    if (settings.btEnabled) {
+                        checkBluetoothAvailability(false);
+                    }
+                });
+            }
+        } catch (e) {}
         renderSettingsSheet();
         updateStatusStrip();
         bindEvents();
