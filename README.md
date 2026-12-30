@@ -36,7 +36,7 @@ Aplicación web progresiva (**PWA**) en español, sin compilación y de funciona
 * **Alertas sensoriales configurables:**
   * Campana sintetizada con **Web Audio API**.
   * Aviso progresivo opcional a los **10 segundos** y **3-2-1** antes de terminar.
-  * Síntesis de voz (`speechSynthesis`) que anuncia *"Siguiente serie"* o *"Siguiente ejercicio"*.
+  * Síntesis de voz (`speechSynthesis`) **offline y personalizable**: por defecto dice *"Siguiente serie"* o *"Siguiente ejercicio"*, pero puedes escribir tus propias frases motivadoras (ej. *"¡Ánimo Luisa, ve por más!"*).
   * Vibración (`navigator.vibrate`) en dispositivos compatibles.
 * **Control por voz opcional (`es-MX`):**
   * Reconocimiento continuo con protección anti-doble disparo de `1.5 s`.
@@ -109,7 +109,7 @@ El Service Worker usa estrategia **Network-First** para `index.html`, archivos `
 
 1. Sube el parámetro de versión en `index.html`:
    ```html
-   <script src="./rest-timer.js?v=12" defer></script>
+   <script src="./rest-timer.js?v=13" defer></script>
    ```
 2. Actualiza `CACHE_NAME` y `PRECACHE_URLS` en `sw.js` para que coincidan con esa misma versión.
 

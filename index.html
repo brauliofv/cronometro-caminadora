@@ -2632,7 +2632,7 @@
                 </div>
 
                 <button type="button" class="text-action-btn" id="btnRestConfigureLink" style="justify-content:center;">
-                    <span>Configurar tiempos, Bluetooth, voz y aplauso</span>
+                    <span>Configurar tiempos, voz y alertas</span>
                 </button>
             </div>
 
@@ -2768,7 +2768,7 @@
     </div>
 
     <!-- ======================================================================
-         BOTTOM SHEET: AJUSTES DE DESCANSOS Y DISPARADORES
+         BOTTOM SHEET: AJUSTES DE DESCANSOS, ALERTAS Y VOZ
          ====================================================================== -->
     <div class="sheet-overlay hidden" id="restSettingsSheet" role="dialog" aria-modal="true" aria-labelledby="restSettingsTitle">
         <div class="sheet-panel is-scrollable">
@@ -2830,9 +2830,21 @@
                 <div class="sheet-toggle-row">
                     <div class="sheet-toggle-text">
                         <span class="sheet-toggle-title">Voz al finalizar</span>
-                        <span class="sheet-toggle-sub">Dice "Siguiente serie" o "Siguiente ejercicio"</span>
+                        <span class="sheet-toggle-sub">Personaliza lo que dice tu celular (100 % offline)</span>
                     </div>
                     <button type="button" class="ios-switch" id="restToggleSpeech" role="switch" aria-checked="true" aria-label="Voz al finalizar"></button>
+                </div>
+
+                <div class="voice-cmd-grid" id="restSpeechPanelBody">
+                    <div class="voice-cmd-field">
+                        <label for="restSpeechSetInput">Mensaje al terminar serie</label>
+                        <input type="text" id="restSpeechSetInput" maxlength="120" value="Siguiente serie" placeholder="Ej. ¡Ánimo Luisa, ve por más!">
+                    </div>
+                    <div class="voice-cmd-field">
+                        <label for="restSpeechExerciseInput">Mensaje al terminar ejercicio</label>
+                        <input type="text" id="restSpeechExerciseInput" maxlength="120" value="Siguiente ejercicio" placeholder="Ej. Adelante, vamos por el siguiente">
+                    </div>
+                    <p class="inline-hint-text">Usa la voz integrada de tu dispositivo (sin internet ni MP3). Si lo dejas vacío, dirá el mensaje predeterminado.</p>
                 </div>
 
                 <div class="sheet-toggle-row">
@@ -2843,7 +2855,10 @@
                     <button type="button" class="ios-switch" id="restToggleVibrate" role="switch" aria-checked="true" aria-label="Vibración"></button>
                 </div>
 
-                <button type="button" class="sheet-secondary-btn" id="btnTestRestAlert">Probar alerta y voz</button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="sheet-secondary-btn" id="btnTestRestAlert" style="flex:1;">Probar serie</button>
+                    <button type="button" class="sheet-secondary-btn" id="btnTestRestAlertEx" style="flex:1;">Probar ejercicio</button>
+                </div>
             </div>
 
             <!-- 3. Control por voz -->
@@ -2954,17 +2969,25 @@
                 <!-- Slide 3: Descansos -->
                 <div class="guide-slide">
                     <div class="guide-visual" aria-hidden="true">
-                        <svg width="160" height="110" viewBox="0 0 160 110">
-                            <circle cx="80" cy="55" r="35" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="6"/>
-                            <circle class="anim-ring-sweep" cx="80" cy="55" r="35" fill="none" stroke="#5AC8FA" stroke-width="6" stroke-linecap="round" transform="rotate(-90 80 55)"/>
-                            <text x="80" y="61" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">01:00</text>
+                        <svg width="210" height="114" viewBox="0 0 210 114">
+                            <circle cx="62" cy="54" r="32" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="6"/>
+                            <circle class="anim-ring-sweep" cx="62" cy="54" r="32" fill="none" stroke="#5AC8FA" stroke-width="6" stroke-linecap="round" transform="rotate(-90 62 54)"/>
+                            <text x="62" y="60" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">00:00</text>
+                            <g class="anim-voice-wave" style="transform-origin: 152px 54px;">
+                                <rect x="108" y="34" width="90" height="40" rx="12" fill="none" stroke="#30D158" stroke-width="1.5"/>
+                            </g>
+                            <rect x="108" y="34" width="90" height="40" rx="12" fill="#0A2B16" stroke="#30D158" stroke-width="1.5"/>
+                            <polygon points="108,50 100,54 108,58" fill="#0A2B16"/>
+                            <text x="153" y="51" text-anchor="middle" fill="#30D158" font-size="9" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">¡Ánimo Luisa,</text>
+                            <text x="153" y="63" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">ve por más!</text>
+                            <text x="105" y="104" text-anchor="middle" fill="#98989F" font-size="9.5" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">Voz sintetizada offline (sin MP3)</text>
                         </svg>
                     </div>
-                    <h2>Descanso Serie vs. Ejercicio</h2>
+                    <h2>Descansos con voz personalizada</h2>
                     <ul class="guide-steps-list">
-                        <li><strong>Serie (azul):</strong> presets de 60 s y 120 s para recuperar entre flexiones o series iguales.</li>
-                        <li><strong>Ejercicio (violeta):</strong> presets de 120 s y 180 s al cambiar de ejercicio.</li>
-                        <li>Al llegar a 0 suena una campana, vibra y una voz dice <em>"Siguiente serie"</em> o <em>"Siguiente ejercicio"</em>.</li>
+                        <li><strong>Serie (azul):</strong> presets de 60 s y 120 s. <strong>Ejercicio (violeta):</strong> presets de 120 s y 180 s.</li>
+                        <li><strong>Frases propias offline:</strong> en <strong>Ajustes → Voz al finalizar</strong> escribe lo que quieras oír al terminar cada descanso.</li>
+                        <li>Usa la voz integrada de tu celular (sin internet) y puedes probar cada frase al instante.</li>
                     </ul>
                 </div>
 
@@ -3570,33 +3593,21 @@
                 };
 
                 safeSet('play', () => {
-                    if (window.__activeAppMode === 'rest' && window.__restTimerHandleMediaAction) {
-                        window.__restTimerHandleMediaAction('play');
-                        return;
-                    }
+                    if (window.__activeAppMode === 'rest') return;
                     if (!isRunning && blocks.length > 0 && !isFinished) {
                         resumeWorkout();
                     }
                 });
                 safeSet('pause', () => {
-                    if (window.__activeAppMode === 'rest' && window.__restTimerHandleMediaAction) {
-                        window.__restTimerHandleMediaAction('pause');
-                        return;
-                    }
+                    if (window.__activeAppMode === 'rest') return;
                     if (isRunning) pauseWorkout();
                 });
                 safeSet('stop', () => {
-                    if (window.__activeAppMode === 'rest' && window.__restTimerHandleMediaAction) {
-                        window.__restTimerHandleMediaAction('pause');
-                        return;
-                    }
+                    if (window.__activeAppMode === 'rest') return;
                     if (isRunning) pauseWorkout();
                 });
                 safeSet('previoustrack', () => {
-                    if (window.__activeAppMode === 'rest' && window.__restTimerHandleMediaAction) {
-                        window.__restTimerHandleMediaAction('previoustrack');
-                        return;
-                    }
+                    if (window.__activeAppMode === 'rest') return;
                     if (blocks.length === 0 || isFinished) return;
                     const block = blocks[currentBlockIndex];
                     const elapsedInBlock = block.duration - blockRemainingSec;
@@ -3607,10 +3618,7 @@
                     }
                 });
                 safeSet('nexttrack', () => {
-                    if (window.__activeAppMode === 'rest' && window.__restTimerHandleMediaAction) {
-                        window.__restTimerHandleMediaAction('nexttrack');
-                        return;
-                    }
+                    if (window.__activeAppMode === 'rest') return;
                     if (blocks.length === 0 || isFinished) return;
                     goToBlock(currentBlockIndex + 1, true);
                 });
@@ -4783,6 +4791,6 @@
             } catch (e) {}
         })();
     </script>
-    <script src="./rest-timer.js?v=12" defer></script>
+    <script src="./rest-timer.js?v=13" defer></script>
 </body>
 </html>

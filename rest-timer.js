@@ -14,6 +14,8 @@
         exerciseRestSec: 120,
         warning10sEnabled: true,
         speechEnabled: true,
+        speechSetText: 'Siguiente serie',
+        speechExerciseText: 'Siguiente ejercicio',
         vibrateEnabled: true,
         voiceEnabled: false,
         cmdSet: 'serie, descanso',
@@ -97,7 +99,9 @@
             'restSetPreviewLabel',
             'restExPresetRow', 'restExMinMinus', 'restExSecInput', 'restExMinPlus',
             'restExPreviewLabel',
-            'restToggleWarn10', 'restToggleSpeech', 'restToggleVibrate', 'btnTestRestAlert',
+            'restToggleWarn10', 'restToggleSpeech', 'restSpeechPanelBody',
+            'restSpeechSetInput', 'restSpeechExerciseInput',
+            'restToggleVibrate', 'btnTestRestAlert', 'btnTestRestAlertEx',
             // Voice
             'restToggleVoice', 'restVoiceWarning', 'restVoicePanelBody',
             'restVoiceLastHeard', 'restCmdSet', 'restCmdExercise',
@@ -167,6 +171,8 @@
         settings.exerciseRestSec = clampInt(settings.exerciseRestSec, 15, 900, 120);
         settings.warning10sEnabled = settings.warning10sEnabled !== false;
         settings.speechEnabled = settings.speechEnabled !== false;
+        settings.speechSetText = sanitizeSpeechText(settings.speechSetText, DEFAULT_REST_SETTINGS.speechSetText);
+        settings.speechExerciseText = sanitizeSpeechText(settings.speechExerciseText, DEFAULT_REST_SETTINGS.speechExerciseText);
         settings.vibrateEnabled = settings.vibrateEnabled !== false;
         settings.voiceEnabled = Boolean(settings.voiceEnabled);
         delete settings.btEnabled;
@@ -174,6 +180,11 @@
         delete settings.clapEnabled;
         delete settings.clapThreshold;
         delete settings.clapAction;
+    }
+
+    function sanitizeSpeechText(val, fallback) {
+        const cleaned = String(val || '').trim().slice(0, 120);
+        return cleaned || fallback;
     }
 
     function saveSettings() {
@@ -259,6 +270,13 @@
         }
     }
 
+    function getSpeechMessage(restType) {
+        if (restType === 'exercise') {
+            return sanitizeSpeechText(settings.speechExerciseText, DEFAULT_REST_SETTINGS.speechExerciseText);
+        }
+        return sanitizeSpeechText(settings.speechSetText, DEFAULT_REST_SETTINGS.speechSetText);
+    }
+
     function playFinishAlert(restType) {
         if (restType === 'exercise') {
             // Campana más amplia y energética para cambio de ejercicio
@@ -267,14 +285,14 @@
             playTone(783.99, 0.28, 0.32, 'triangle', 0.42);
             playTone(1046.5, 0.55, 0.50, 'sine', 0.36);
             vibrate([240, 100, 240, 100, 420]);
-            speakText('Siguiente ejercicio');
+            speakText(getSpeechMessage('exercise'));
         } else {
             // Campana limpia para siguiente serie
             playTone(587.33, 0.22, 0, 'sine', 0.38);
             playTone(880.00, 0.42, 0.18, 'sine', 0.40);
             playTone(1174.66, 0.45, 0.36, 'sine', 0.24);
             vibrate([220, 100, 320]);
-            speakText('Siguiente serie');
+            speakText(getSpeechMessage('set'));
         }
     }
 
@@ -494,7 +512,7 @@
     }
 
     /* ==========================================================================
-       8. DISPARADOR 2 · RECONOCIMIENTO DE VOZ (SpeechRecognition es-MX)
+       8. RECONOCIMIENTO DE VOZ (SpeechRecognition es-MX)
        ========================================================================== */
     function getSpeechRecognitionCtor() {
         return window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -803,6 +821,15 @@
 
         el.restToggleWarn10.setAttribute('aria-checked', String(settings.warning10sEnabled));
         el.restToggleSpeech.setAttribute('aria-checked', String(settings.speechEnabled));
+        if (el.restSpeechPanelBody) {
+            el.restSpeechPanelBody.classList.toggle('hidden', !settings.speechEnabled);
+        }
+        if (el.restSpeechSetInput) {
+            el.restSpeechSetInput.value = settings.speechSetText;
+        }
+        if (el.restSpeechExerciseInput) {
+            el.restSpeechExerciseInput.value = settings.speechExerciseText;
+        }
         el.restToggleVibrate.setAttribute('aria-checked', String(settings.vibrateEnabled));
 
         el.restCmdSet.value = settings.cmdSet;
@@ -820,7 +847,13 @@
     }
 
     function closeRestSettings() {
-        // Guardar cambios en los inputs de comandos de voz al cerrar
+        // Guardar cambios de mensajes de voz y comandos al cerrar
+        if (el.restSpeechSetInput) {
+            settings.speechSetText = sanitizeSpeechText(el.restSpeechSetInput.value, DEFAULT_REST_SETTINGS.speechSetText);
+        }
+        if (el.restSpeechExerciseInput) {
+            settings.speechExerciseText = sanitizeSpeechText(el.restSpeechExerciseInput.value, DEFAULT_REST_SETTINGS.speechExerciseText);
+        }
         settings.cmdSet = el.restCmdSet.value.trim() || DEFAULT_REST_SETTINGS.cmdSet;
         settings.cmdExercise = el.restCmdExercise.value.trim() || DEFAULT_REST_SETTINGS.cmdExercise;
         settings.cmdPlus15 = el.restCmdPlus15.value.trim() || DEFAULT_REST_SETTINGS.cmdPlus15;
@@ -1091,6 +1124,28 @@
             saveSettings();
             renderSettingsSheet();
         });
+        if (el.restSpeechSetInput) {
+            el.restSpeechSetInput.addEventListener('input', () => {
+                settings.speechSetText = el.restSpeechSetInput.value.slice(0, 120);
+                saveSettings();
+            });
+            el.restSpeechSetInput.addEventListener('change', () => {
+                settings.speechSetText = sanitizeSpeechText(el.restSpeechSetInput.value, DEFAULT_REST_SETTINGS.speechSetText);
+                el.restSpeechSetInput.value = settings.speechSetText;
+                saveSettings();
+            });
+        }
+        if (el.restSpeechExerciseInput) {
+            el.restSpeechExerciseInput.addEventListener('input', () => {
+                settings.speechExerciseText = el.restSpeechExerciseInput.value.slice(0, 120);
+                saveSettings();
+            });
+            el.restSpeechExerciseInput.addEventListener('change', () => {
+                settings.speechExerciseText = sanitizeSpeechText(el.restSpeechExerciseInput.value, DEFAULT_REST_SETTINGS.speechExerciseText);
+                el.restSpeechExerciseInput.value = settings.speechExerciseText;
+                saveSettings();
+            });
+        }
         el.restToggleVibrate.addEventListener('click', () => {
             settings.vibrateEnabled = !settings.vibrateEnabled;
             saveSettings();
@@ -1098,9 +1153,24 @@
         });
         el.btnTestRestAlert.addEventListener('click', () => {
             getAudioCtx();
+            if (el.restSpeechSetInput) {
+                settings.speechSetText = sanitizeSpeechText(el.restSpeechSetInput.value, DEFAULT_REST_SETTINGS.speechSetText);
+                saveSettings();
+            }
             playFinishAlert('set');
-            showToast('Alerta de prueba reproducida');
+            showToast('Alerta de serie reproducida');
         });
+        if (el.btnTestRestAlertEx) {
+            el.btnTestRestAlertEx.addEventListener('click', () => {
+                getAudioCtx();
+                if (el.restSpeechExerciseInput) {
+                    settings.speechExerciseText = sanitizeSpeechText(el.restSpeechExerciseInput.value, DEFAULT_REST_SETTINGS.speechExerciseText);
+                    saveSettings();
+                }
+                playFinishAlert('exercise');
+                showToast('Alerta de ejercicio reproducida');
+            });
+        }
 
         // Voz
         el.restToggleVoice.addEventListener('click', () => {
