@@ -1,8 +1,8 @@
-const CACHE_NAME = 'caminadora-pwa-v10';
+const CACHE_NAME = 'caminadora-pwa-v11';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './rest-timer.js',
+  './rest-timer.js?v=11',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',
@@ -53,6 +53,25 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => caches.match('./index.html').then((cached) => cached || caches.match('./')))
+    );
+    return;
+  }
+
+  // Network-First para lógica de la app (.js y .webmanifest) para evitar desincronización con index.html
+  if (
+    isSameOrigin &&
+    (url.pathname.endsWith('.js') || url.pathname.endsWith('.webmanifest'))
+  ) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
     );
     return;
   }

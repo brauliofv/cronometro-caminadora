@@ -1979,6 +1979,12 @@
             font-weight: 800;
         }
 
+        .bt-panel-body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
         .bt-map-row {
             display: flex;
             gap: 8px;
@@ -2960,7 +2966,7 @@
                     <button type="button" class="ios-switch" id="restToggleBt" role="switch" aria-checked="false" aria-label="Activar disparador Bluetooth"></button>
                 </div>
 
-                <div class="hidden" id="restBtPanelBody" style="display:flex; flex-direction:column; gap:10px;">
+                <div class="bt-panel-body hidden" id="restBtPanelBody">
                     <p class="inline-warn-box hidden" id="restBtWarning"></p>
                     <p class="inline-hint-text" id="restBtCurrentMap">Teclas activas: Enter, Espacio, Vol+, Play/Pausa</p>
                     <div class="bt-map-row">
@@ -4969,6 +4975,6 @@
             } catch (e) {}
         })();
     </script>
-    <script src="./rest-timer.js" defer></script>
+    <script src="./rest-timer.js?v=11" defer></script>
 </body>
 </html>
