@@ -1979,45 +1979,6 @@
             font-weight: 800;
         }
 
-        .bt-panel-body {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .bt-map-row {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .bt-map-btn {
-            flex: 1;
-            min-height: 44px;
-            border-radius: 12px;
-            background: rgba(90, 200, 250, 0.16);
-            border: 1px solid rgba(90, 200, 250, 0.45);
-            color: #5AC8FA;
-            font-size: 0.86rem;
-            font-weight: 700;
-        }
-
-        .bt-map-btn.is-mapping {
-            background: rgba(255, 159, 10, 0.22);
-            border-color: #FF9F0A;
-            color: #FF9F0A;
-        }
-
-        .bt-clear-btn {
-            min-height: 44px;
-            padding: 0 12px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.08);
-            color: var(--text-secondary);
-            font-size: 0.82rem;
-            font-weight: 700;
-        }
-
         .inline-warn-box {
             padding: 9px 12px;
             border-radius: 10px;
@@ -2054,8 +2015,7 @@
             color: var(--text-secondary);
         }
 
-        .voice-cmd-field input,
-        .trigger-select {
+        .voice-cmd-field input {
             width: 100%;
             min-height: 38px;
             padding: 6px 10px;
@@ -2068,60 +2028,8 @@
             font-weight: 600;
         }
 
-        .clap-meter-box {
-            position: relative;
-            width: 100%;
-            height: 14px;
-            border-radius: 999px;
-            background: #000000;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            overflow: hidden;
-        }
-
-        .clap-meter-fill {
-            height: 100%;
-            width: 0%;
-            background: #5AC8FA;
-            border-radius: 999px;
-            transition: width 0.05s linear, background-color 0.08s ease;
-        }
-
-        .clap-meter-fill.is-peak {
-            background: #30D158;
-        }
-
-        .clap-threshold-line {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 2px;
-            background: #FF9F0A;
-            left: 45%;
-            pointer-events: none;
-        }
-
-        .clap-range-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .clap-range-row input[type="range"] {
-            flex: 1;
-            accent-color: #FF9F0A;
-        }
-
-        .clap-range-val {
-            font-variant-numeric: tabular-nums;
-            font-size: 0.82rem;
-            font-weight: 800;
-            min-width: 38px;
-            text-align: right;
-            color: #FF9F0A;
-        }
-
         /* ==========================================================================
-           GUÍA ANIMADA (BIENVENIDA + BLUETOOTH + MICRÓFONO)
+           GUÍA ANIMADA (BIENVENIDA + CAMINADORA + DESCANSOS + VOZ)
            ========================================================================== */
         .guide-modal-box {
             max-width: 430px;
@@ -2220,25 +2128,14 @@
         }
 
         /* Animaciones SVG dentro de la guía */
-        .anim-bt-wave {
+        .anim-voice-wave {
             transform-origin: center;
-            animation: btWavePulse 1.6s ease-out infinite;
+            animation: voiceWavePulse 1.6s ease-out infinite;
         }
-        .anim-bt-wave.delay { animation-delay: 0.55s; }
-        @keyframes btWavePulse {
-            0% { opacity: 0.9; transform: scale(0.75); }
-            100% { opacity: 0; transform: scale(1.45); }
-        }
-
-        .anim-clap-bar {
-            transform-origin: bottom center;
-            animation: clapSpike 1.8s ease-in-out infinite;
-        }
-        .anim-clap-bar.b2 { animation-delay: 0.34s; }
-        @keyframes clapSpike {
-            0%, 100% { transform: scaleY(0.18); opacity: 0.45; }
-            14% { transform: scaleY(1); opacity: 1; }
-            28% { transform: scaleY(0.22); opacity: 0.5; }
+        .anim-voice-wave.delay { animation-delay: 0.55s; }
+        @keyframes voiceWavePulse {
+            0% { opacity: 0.85; transform: scale(0.78); }
+            100% { opacity: 0; transform: scale(1.42); }
         }
 
         .anim-ring-sweep {
@@ -2314,8 +2211,7 @@
 
         @media (prefers-reduced-motion: reduce) {
             .rest-clock-zone.is-alert,
-            .anim-bt-wave,
-            .anim-clap-bar,
+            .anim-voice-wave,
             .anim-ring-sweep,
             .anim-pill-switch,
             .anim-walk-pendulum,
@@ -2680,15 +2576,11 @@
                 </div>
             </div>
 
-            <!-- Indicadores discretos de disparadores -->
-            <div class="rest-status-strip" aria-label="Estado de disparadores">
-                <span class="status-chip" id="restStatusBt">
-                    <span class="status-dot" aria-hidden="true"></span>
-                    <span id="restStatusBtText">BT listo</span>
-                </span>
+            <!-- Indicadores discretos de estado -->
+            <div class="rest-status-strip" aria-label="Estado de controles">
                 <span class="status-chip" id="restStatusMic">
                     <span class="status-dot" aria-hidden="true"></span>
-                    <span id="restStatusMicText">Mic off</span>
+                    <span id="restStatusMicText">Voz off</span>
                 </span>
                 <span class="status-chip" id="restStatusWake">
                     <span class="status-dot" aria-hidden="true"></span>
@@ -2699,7 +2591,7 @@
             <!-- Escenario gigante legible a 2–3 m -->
             <div class="rest-stage">
                 <div class="rest-state-label" id="restStateLabel">LISTO PARA DESCANSAR</div>
-                <p class="rest-sub-hint" id="restSubHint">Elige serie o ejercicio, o pulsa tu disparador</p>
+                <p class="rest-sub-hint" id="restSubHint">Elige serie o ejercicio, o usa comandos de voz</p>
 
                 <button type="button" class="rest-clock-zone" id="restClockZone" aria-label="Zona táctil del temporizador">
                     <svg class="progress-ring-svg" viewBox="0 0 240 240" aria-hidden="true">
@@ -2954,35 +2846,9 @@
                 <button type="button" class="sheet-secondary-btn" id="btnTestRestAlert">Probar alerta y voz</button>
             </div>
 
-            <!-- 3. Disparador Bluetooth -->
+            <!-- 3. Control por voz -->
             <div class="sheet-section">
-                <span class="sheet-section-title">1 · Botón Bluetooth / Multimedia</span>
-
-                <div class="sheet-toggle-row">
-                    <div class="sheet-toggle-text">
-                        <span class="sheet-toggle-title">Activar disparador físico</span>
-                        <span class="sheet-toggle-sub">1 toque: serie / pausa · 2 toques: ejercicio / saltar</span>
-                    </div>
-                    <button type="button" class="ios-switch" id="restToggleBt" role="switch" aria-checked="false" aria-label="Activar disparador Bluetooth"></button>
-                </div>
-
-                <div class="bt-panel-body hidden" id="restBtPanelBody">
-                    <p class="inline-warn-box hidden" id="restBtWarning"></p>
-                    <p class="inline-hint-text" id="restBtCurrentMap">Teclas activas: Enter, Espacio, Vol+, Play/Pausa</p>
-                    <div class="bt-map-row">
-                        <button type="button" class="bt-map-btn" id="btnMapBtKey">Mapear botón</button>
-                        <button type="button" class="bt-clear-btn hidden" id="btnClearBtMap">Restaurar</button>
-                    </div>
-                    <p class="inline-warn-box hidden" id="restBtMappingHint">Presiona ahora el botón físico de tu disparador Bluetooth (Esc para cancelar).</p>
-                    <p class="inline-hint-text" id="restBtLastKey">Prueba tu control aquí para confirmar que el navegador recibe la pulsación.</p>
-                    <button type="button" class="sheet-secondary-btn hidden" id="btnCheckBtSystem">Verificar / Encender Bluetooth</button>
-                    <button type="button" class="text-action-btn" id="btnGuideBtFromSettings" style="padding:2px 0; justify-content:flex-start;">Ver guía para vincular Bluetooth →</button>
-                </div>
-            </div>
-
-            <!-- 4. Disparador de Voz -->
-            <div class="sheet-section">
-                <span class="sheet-section-title">2 · Comandos de voz (es-MX)</span>
+                <span class="sheet-section-title">Control por voz (es-MX)</span>
 
                 <div class="sheet-toggle-row">
                     <div class="sheet-toggle-text">
@@ -3019,45 +2885,8 @@
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- 5. Doble Aplauso -->
-            <div class="sheet-section">
-                <span class="sheet-section-title">3 · Doble aplauso (Audio)</span>
-
-                <div class="sheet-toggle-row">
-                    <div class="sheet-toggle-text">
-                        <span class="sheet-toggle-title">Detectar doble aplauso</span>
-                        <span class="sheet-toggle-sub">Dos picos en 150–600 ms · Calibración local</span>
-                    </div>
-                    <button type="button" class="ios-switch" id="restToggleClap" role="switch" aria-checked="false" aria-label="Activar doble aplauso"></button>
-                </div>
-
-                <p class="inline-warn-box hidden" id="restClapWarning"></p>
-
-                <div class="hidden" id="restClapPanelBody">
-                    <div class="clap-meter-box" aria-label="Medidor de nivel del micrófono">
-                        <div class="clap-meter-fill" id="restClapMeterFill"></div>
-                        <div class="clap-threshold-line" id="restClapThresholdLine"></div>
-                    </div>
-
-                    <div class="clap-range-row" style="margin-top:8px;">
-                        <label for="restClapSensitivity" class="inline-hint-text" style="white-space:nowrap;">Umbral</label>
-                        <input type="range" id="restClapSensitivity" min="15" max="85" value="45">
-                        <span class="clap-range-val" id="restClapSensitivityVal">45%</span>
-                    </div>
-
-                    <div class="voice-cmd-field" style="margin-top:8px;">
-                        <label for="restClapActionSelect">Acción durante descanso activo</label>
-                        <select id="restClapActionSelect" class="trigger-select">
-                            <option value="pause">Pausar / Reanudar</option>
-                            <option value="skip">Saltar descanso</option>
-                            <option value="plus15">Sumar +15 segundos</option>
-                        </select>
-                    </div>
-                </div>
-
-                <button type="button" class="text-action-btn" id="btnGuideMicFromSettings" style="padding:2px 0; justify-content:flex-start;">Ver guía para calibrar micrófono →</button>
+                <button type="button" class="text-action-btn" id="btnGuideVoiceFromSettings" style="padding:2px 0; justify-content:flex-start;">Ver guía de comandos de voz →</button>
             </div>
 
             <button type="button" class="primary-cta" id="btnDoneRestSettings" style="min-height:50px;">Listo</button>
@@ -3065,7 +2894,7 @@
     </div>
 
     <!-- ======================================================================
-         GUÍA ANIMADA: INTRODUCCIÓN + BLUETOOTH + CALIBRACIÓN DE MICRÓFONO
+         GUÍA ANIMADA: INTRODUCCIÓN + CAMINADORA + DESCANSOS + VOZ
          ====================================================================== -->
     <div class="modal-overlay hidden" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideHeading0">
         <div class="modal-box guide-modal-box">
@@ -3139,43 +2968,23 @@
                     </ul>
                 </div>
 
-                <!-- Slide 3: Bluetooth -->
+                <!-- Slide 4: Comandos de voz -->
                 <div class="guide-slide">
                     <div class="guide-visual" aria-hidden="true">
                         <svg width="200" height="100" viewBox="0 0 200 100">
-                            <circle class="anim-bt-wave" cx="62" cy="50" r="22" fill="none" stroke="#5AC8FA" stroke-width="2.5"/>
-                            <circle class="anim-bt-wave delay" cx="62" cy="50" r="22" fill="none" stroke="#5AC8FA" stroke-width="2.5"/>
-                            <circle cx="62" cy="50" r="16" fill="#052A54" stroke="#5AC8FA" stroke-width="2"/>
-                            <path d="M58 43l9 7-9 7V43m0 7l9-7m-9 7l9 7" fill="none" stroke="#5AC8FA" stroke-width="2" stroke-linejoin="round"/>
-                            <rect x="122" y="22" width="42" height="56" rx="8" fill="#1C1C1E" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
-                            <text x="143" y="54" text-anchor="middle" fill="#30D158" font-size="11" font-weight="800" font-family="Plus Jakarta Sans, sans-serif">OK</text>
+                            <circle class="anim-voice-wave" cx="100" cy="44" r="22" fill="none" stroke="#30D158" stroke-width="2.5"/>
+                            <circle class="anim-voice-wave delay" cx="100" cy="44" r="22" fill="none" stroke="#30D158" stroke-width="2.5"/>
+                            <circle cx="100" cy="44" r="18" fill="#0A2B16" stroke="#30D158" stroke-width="2"/>
+                            <rect x="95" y="34" width="10" height="14" rx="5" fill="#30D158"/>
+                            <path d="M90 45a10 10 0 0020 0M100 55v5" fill="none" stroke="#30D158" stroke-width="2" stroke-linecap="round"/>
+                            <text x="100" y="90" text-anchor="middle" fill="#98989F" font-size="10" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">"serie" · "ejercicio" · "pausa" · "saltar"</text>
                         </svg>
                     </div>
-                    <h2>Vincular disparador Bluetooth</h2>
+                    <h2>Control por voz (es-MX)</h2>
                     <ul class="guide-steps-list">
-                        <li>Empareja tu botón de cámara Bluetooth o control multimedia en los <strong>Ajustes del móvil</strong>.</li>
-                        <li>En Descansos → <strong>Ajustes</strong>, toca <strong>"Mapear botón"</strong> y púlsalo una vez para guardarlo.</li>
-                        <li><strong>1 toque:</strong> inicia serie / pausa · <strong>2 toques:</strong> inicia ejercicio / salta.</li>
-                    </ul>
-                </div>
-
-                <!-- Slide 4: Micrófono / Voz / Doble aplauso -->
-                <div class="guide-slide">
-                    <div class="guide-visual" aria-hidden="true">
-                        <svg width="200" height="100" viewBox="0 0 200 100">
-                            <line x1="28" y1="44" x2="172" y2="44" stroke="#FF9F0A" stroke-width="2" stroke-dasharray="4 4"/>
-                            <rect class="anim-clap-bar" x="56" y="22" width="14" height="58" rx="7" fill="#5AC8FA"/>
-                            <rect class="anim-clap-bar b2" x="88" y="22" width="14" height="58" rx="7" fill="#30D158"/>
-                            <rect x="120" y="58" width="14" height="22" rx="7" fill="rgba(255,255,255,0.22)"/>
-                            <rect x="144" y="64" width="14" height="16" rx="7" fill="rgba(255,255,255,0.16)"/>
-                            <text x="100" y="94" text-anchor="middle" fill="#98989F" font-size="10" font-weight="700" font-family="Plus Jakarta Sans, sans-serif">2 picos en 150–600 ms</text>
-                        </svg>
-                    </div>
-                    <h2>Calibrar voz y doble aplauso</h2>
-                    <ul class="guide-steps-list">
-                        <li><strong>Doble aplauso:</strong> activa el medidor en Ajustes y mueve el umbral naranja justo por encima del ruido del lugar.</li>
-                        <li><strong>Voz (es-MX):</strong> di <em>"serie"</em>, <em>"ejercicio"</em>, <em>"más quince"</em>, <em>"saltar"</em> o <em>"pausa"</em>.</li>
-                        <li>Si niegas el micrófono, la app sigue funcionando con Bluetooth y toque sin interrupciones.</li>
+                        <li>Activa <strong>Escucha continua de voz</strong> en Descansos → <strong>Ajustes</strong>.</li>
+                        <li>Di <em>"serie"</em>, <em>"ejercicio"</em>, <em>"más quince"</em>, <em>"saltar"</em> o <em>"pausa"</em> (puedes personalizar las palabras).</li>
+                        <li>Si niegas el micrófono o tu navegador no lo soporta, los controles táctiles siguen funcionando sin interrupciones.</li>
                     </ul>
                 </div>
             </div>
@@ -3185,7 +2994,6 @@
                 <button type="button" class="guide-dot" data-slide="1" aria-label="Paso 2"></button>
                 <button type="button" class="guide-dot" data-slide="2" aria-label="Paso 3"></button>
                 <button type="button" class="guide-dot" data-slide="3" aria-label="Paso 4"></button>
-                <button type="button" class="guide-dot" data-slide="4" aria-label="Paso 5"></button>
             </div>
 
             <div class="modal-actions">
@@ -4975,6 +4783,6 @@
             } catch (e) {}
         })();
     </script>
-    <script src="./rest-timer.js?v=11" defer></script>
+    <script src="./rest-timer.js?v=12" defer></script>
 </body>
 </html>
